@@ -1,4 +1,8 @@
 import React, { useEffect, useState } from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Sidebar from './components/Sidebar'
+import Home from './components/Home'
+import ExploreSheets from './components/ExploreSheets'
 import Profile from './components/Profile'
 
 export default function App() {
@@ -23,14 +27,31 @@ export default function App() {
       })
   }, [])
 
-  if (loading) return <div className="app-center">Loading profile...</div>
-  if (error) return <div className="app-center">Error: {error}</div>
-
   return (
-    <div className="app-root">
-      <div className="container">
-        <Profile data={profile} />
+    <Router>
+      <div className="app-layout">
+        <Sidebar />
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/explore" element={<ExploreSheets />} />
+            <Route path="/profile" element={
+              loading ? (
+                <div className="app-center">Loading profile...</div>
+              ) : error ? (
+                <div className="app-center">Error: {error}</div>
+              ) : (
+                <div className="container">
+                  <Profile data={profile} />
+                </div>
+              )
+            } />
+            <Route path="/question-tracker" element={<div className="app-center">Question Tracker - Coming Soon</div>} />
+            <Route path="/event-tracker" element={<div className="app-center">Event Tracker - Coming Soon</div>} />
+            <Route path="/leaderboard" element={<div className="app-center">Leaderboard - Coming Soon</div>} />
+          </Routes>
+        </main>
       </div>
-    </div>
+    </Router>
   )
 }

@@ -1,4 +1,8 @@
 import React from 'react'
+import { MdOutlineEmail, MdOutlineLocationOn, MdOutlineSchool } from 'react-icons/md'
+import { HiOutlinePuzzle } from 'react-icons/hi'
+import { RiTrophyLine } from 'react-icons/ri'
+import { AiOutlineCheckCircle, AiOutlineCloseCircle } from 'react-icons/ai'
 
 function StatCard({ title, value }) {
   return (
@@ -40,9 +44,9 @@ export default function Profile({ data }) {
         <button className="card-btn">Get your Codolio Card</button>
 
         <div className="meta-list">
-          <div className="meta-item">📧 {email}</div>
-          <div className="meta-item">📍 {country}</div>
-          <div className="meta-item">🎓 {college}</div>
+          <div className="meta-item"><MdOutlineEmail /> {email}</div>
+          <div className="meta-item"><MdOutlineLocationOn /> {country}</div>
+          <div className="meta-item"><MdOutlineSchool /> {college}</div>
         </div>
 
         <div className="about">
@@ -63,7 +67,7 @@ export default function Profile({ data }) {
 
       <main className="main-column">
         <header className="top-banner">
-          <div className="banner-left">🧩 Showcase Your Problem-Solving Skills</div>
+          <div className="banner-left"><HiOutlinePuzzle /> Showcase Your Problem-Solving Skills</div>
           <div className="banner-right">Connect</div>
         </header>
 
@@ -83,7 +87,7 @@ export default function Profile({ data }) {
           <div className="card">
             <h3>Awards</h3>
             <div style={{ textAlign: 'center', padding: '40px 0', color: '#666' }}>
-              <div style={{ fontSize: '48px', marginBottom: '16px' }}>🏆</div>
+              <RiTrophyLine style={{ fontSize: '48px', marginBottom: '16px', color: '#ffd700' }} />
               <div>{awards}</div>
               <div style={{ marginTop: '8px' }}>No Badge found</div>
             </div>
@@ -124,7 +128,13 @@ export default function Profile({ data }) {
             <div key={idx} className="platform-item">
               <span className={`dot ${p.platformEnabled ? 'on' : 'off'}`} />
               <strong>{p.platform}</strong>
-              <span className="platform-status">{p.platformEnabled ? '✓ Connected' : '○ Not connected'}</span>
+              <span className="platform-status">
+                {p.platformEnabled ? (
+                  <><AiOutlineCheckCircle style={{ color: '#22c55e' }} /> Connected</>
+                ) : (
+                  <><AiOutlineCloseCircle style={{ color: '#666' }} /> Not connected</>
+                )}
+              </span>
             </div>
           ))}
         </section>
