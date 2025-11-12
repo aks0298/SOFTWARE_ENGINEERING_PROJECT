@@ -1,5 +1,7 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import Login from './Login'
 import { FiBarChart2, FiEdit3, FiCode, FiCalendar, FiCheckCircle, FiArrowRight, FiAward } from 'react-icons/fi'
 import { SiLeetcode, SiCodeforces, SiCodechef, SiGeeksforgeeks, SiHackerrank, SiGithub } from 'react-icons/si'
 import { BiLineChart } from 'react-icons/bi'
@@ -9,6 +11,9 @@ import { RiLinkedinLine, RiTwitterXLine, RiInstagramLine } from 'react-icons/ri'
 import { BsFire } from 'react-icons/bs'
 
 export default function Home() {
+  const { isAuthenticated } = useAuth()
+  const [showLogin, setShowLogin] = useState(false)
+
   const features = [
     {
       title: 'Your All-in-One Coding Portfolio',
@@ -75,6 +80,8 @@ export default function Home() {
 
   return (
     <div className="home-container">
+      {showLogin && <Login onClose={() => setShowLogin(false)} />}
+      
       {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-content">
@@ -86,9 +93,15 @@ export default function Home() {
             Codolio helps you navigate and track your coding journey to success
           </p>
           <div className="hero-buttons">
-            <Link to="/profile" className="btn btn-primary">
-              Get Started
-            </Link>
+            {isAuthenticated ? (
+              <Link to="/profile" className="btn btn-primary">
+                Go to Dashboard
+              </Link>
+            ) : (
+              <button onClick={() => setShowLogin(true)} className="btn btn-primary">
+                Get Started
+              </button>
+            )}
             <Link to="/explore" className="btn btn-secondary">
               Explore Sheets
             </Link>
@@ -156,9 +169,15 @@ export default function Home() {
         <div className="cta-content">
           <h2 className="cta-title">Ready to unlock your Coding Portfolio?</h2>
           <p className="cta-subtitle">Unlock your codolio profile now</p>
-          <Link to="/profile" className="btn btn-cta">
-            Login / Signup
-          </Link>
+          {isAuthenticated ? (
+            <Link to="/profile" className="btn btn-cta">
+              View Profile
+            </Link>
+          ) : (
+            <button onClick={() => setShowLogin(true)} className="btn btn-cta">
+              Login / Signup
+            </button>
+          )}
         </div>
       </section>
 

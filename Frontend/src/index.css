@@ -57,6 +57,11 @@ body,html,#root{height:100%;font-family:Inter,system-ui,-apple-system,BlinkMacSy
 .sidebar-header{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.05)}
 .sidebar-logo{font-size:24px;font-weight:700;background:linear-gradient(135deg,var(--accent),#ff6b00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .sidebar-tagline{font-size:12px;color:var(--muted);margin-top:4px}
+.sidebar-user{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px;background:rgba(255,138,0,0.05);border-radius:10px;border:1px solid rgba(255,138,0,0.1)}
+.user-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.user-info{flex:1;overflow:hidden}
+.user-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-email{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto}
 .sidebar-item{display:flex;align-items:center;gap:12px;padding:12px 20px;color:var(--muted);text-decoration:none;transition:all 0.2s;border-left:3px solid transparent}
 .sidebar-item:hover{background:rgba(255,255,255,0.05);color:var(--text)}
@@ -215,6 +220,48 @@ body,html,#root{height:100%;font-family:Inter,system-ui,-apple-system,BlinkMacSy
 .empty-state p{color:var(--muted);font-size:16px;margin-bottom:24px}
 .explore-cta-btn{padding:12px 32px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s}
 .explore-cta-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,138,0,0.3)}
+
+/* Login Modal Styles */
+.login-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:2000;backdrop-filter:blur(4px)}
+.login-modal{background:var(--card);border-radius:20px;padding:40px;width:90%;max-width:450px;border:1px solid rgba(255,255,255,0.1);position:relative;animation:slideUp 0.3s ease-out}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.close-btn{position:absolute;top:20px;right:20px;background:transparent;border:none;color:var(--muted);font-size:24px;cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:all 0.3s}
+.close-btn:hover{background:rgba(255,255,255,0.05);color:var(--text)}
+.login-header{margin-bottom:32px;text-align:center}
+.login-header h2{font-size:28px;margin-bottom:8px;font-weight:700}
+.login-header p{color:var(--muted);font-size:14px}
+.login-form{display:flex;flex-direction:column;gap:20px}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-group label{font-size:14px;font-weight:600;color:var(--text)}
+.input-wrapper{position:relative}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
+.input-wrapper input{width:100%;padding:12px 14px 12px 44px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text);font-size:14px;outline:none;transition:all 0.3s}
+.input-wrapper input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,138,0,0.1);background:rgba(255,255,255,0.05)}
+.input-wrapper input::placeholder{color:var(--muted)}
+.password-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;padding:4px;transition:color 0.3s}
+.password-toggle:hover{color:var(--accent)}
+.login-submit-btn{padding:14px;background:var(--accent);color:#000;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.3s;margin-top:8px}
+.login-submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,138,0,0.4)}
+.login-submit-btn:disabled{opacity:0.6;cursor:not-allowed}
+.alert{padding:14px;border-radius:10px;margin-bottom:16px;font-size:14px}
+.alert-error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444}
+.alert-success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22c55e}
+.login-footer{margin-top:24px;text-align:center;padding-top:24px;border-top:1px solid rgba(255,255,255,0.05)}
+.login-footer p{color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.toggle-btn{background:transparent;border:none;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline}
+.toggle-btn:hover{color:#ff6b00}
+
+/* Logout Confirmation Modal */
+.logout-confirm-modal{background:var(--card);border-radius:20px;padding:40px;width:90%;max-width:420px;border:1px solid rgba(255,255,255,0.1);position:relative;animation:slideUp 0.3s ease-out;text-align:center}
+.logout-confirm-icon{width:70px;height:70px;border-radius:50%;background:rgba(239,68,68,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;color:#ef4444}
+.logout-confirm-modal h3{font-size:24px;margin-bottom:12px;font-weight:700}
+.logout-confirm-modal p{color:var(--muted);font-size:16px;margin-bottom:32px}
+.logout-confirm-buttons{display:flex;gap:12px;justify-content:center}
+.btn-cancel,.btn-confirm{padding:12px 32px;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s;min-width:120px}
+.btn-cancel{background:rgba(255,255,255,0.05);color:var(--text);border:1px solid rgba(255,255,255,0.1)}
+.btn-cancel:hover{background:rgba(255,255,255,0.1);transform:translateY(-2px)}
+.btn-confirm{background:#ef4444;color:#fff}
+.btn-confirm:hover{background:#dc2626;transform:translateY(-2px);box-shadow:0 6px 20px rgba(239,68,68,0.4)}
 
 .companies-filter{margin-bottom:40px}
 .filter-title{font-size:20px;margin-bottom:20px;font-weight:600}
