@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FaGoogle, FaMicrosoft, FaAmazon, FaApple, FaUber } from 'react-icons/fa'
 import { SiNetflix, SiAdobe, SiAirbnb, SiMeta } from 'react-icons/si'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
@@ -8,6 +9,7 @@ import { IoSearchOutline } from 'react-icons/io5'
 import { MdOutlineLock } from 'react-icons/md'
 
 export default function ExploreSheets() {
+  const navigate = useNavigate()
   const [selectedTab, setSelectedTab] = useState('explore')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -79,6 +81,20 @@ export default function ExploreSheets() {
     },
     {
       id: 4,
+      title: 'Leetcode Top Interview 150',
+      author: 'LeetCode',
+      questions: 150,
+      completed: 0,
+      description: 'Top interview questions from LeetCode',
+      topics: ['Array', 'String', 'DP', 'Tree', 'Graph'],
+      rating: 4.7,
+      users: '45K+',
+      isPremium: false,
+      category: 'topic',
+      url: 'https://leetcode.com/studyplan/top-interview-150/'
+    },
+    {
+      id: 5,
       title: 'Google Interview Questions',
       author: 'Codolio',
       questions: 120,
@@ -92,7 +108,7 @@ export default function ExploreSheets() {
       url: 'https://leetcode.com/company/google/'
     },
     {
-      id: 5,
+      id: 6,
       title: 'Amazon SDE Sheet',
       author: 'Codolio',
       questions: 95,
@@ -106,8 +122,8 @@ export default function ExploreSheets() {
       url: 'https://leetcode.com/company/amazon/'
     },
     {
-      id: 6,
-      title: 'Microsoft Interview Prep',
+      id: 7,
+      title: 'Microsoft Interview Questions',
       author: 'Codolio',
       questions: 110,
       completed: 0,
@@ -120,7 +136,49 @@ export default function ExploreSheets() {
       url: 'https://leetcode.com/company/microsoft/'
     },
     {
-      id: 7,
+      id: 8,
+      title: 'Facebook (Meta) Interview Questions',
+      author: 'Codolio',
+      questions: 10,
+      completed: 0,
+      description: 'Questions asked in Meta technical interviews',
+      topics: ['Array', 'Graph', 'Tree', 'System Design'],
+      rating: 4.8,
+      users: '22K+',
+      isPremium: true,
+      category: 'company',
+      url: 'https://leetcode.com/company/facebook/'
+    },
+    {
+      id: 9,
+      title: 'Apple Interview Questions',
+      author: 'Codolio',
+      questions: 10,
+      completed: 0,
+      description: 'Questions asked in Apple technical interviews',
+      topics: ['Array', 'Tree', 'DP', 'System Design'],
+      rating: 4.7,
+      users: '15K+',
+      isPremium: true,
+      category: 'company',
+      url: 'https://leetcode.com/company/apple/'
+    },
+    {
+      id: 10,
+      title: 'Netflix Interview Questions',
+      author: 'Codolio',
+      questions: 10,
+      completed: 0,
+      description: 'Questions asked in Netflix technical interviews',
+      topics: ['Array', 'Algorithm', 'System Design'],
+      rating: 4.6,
+      users: '12K+',
+      isPremium: true,
+      category: 'company',
+      url: 'https://leetcode.com/company/netflix/'
+    },
+    {
+      id: 11,
       title: 'Dynamic Programming Mastery',
       author: 'LeetCode',
       questions: 180,
@@ -133,48 +191,6 @@ export default function ExploreSheets() {
       category: 'topic',
       url: 'https://leetcode.com/tag/dynamic-programming/'
     },
-    {
-      id: 8,
-      title: 'Meta (Facebook) Coding Prep',
-      author: 'Codolio',
-      questions: 100,
-      completed: 0,
-      description: 'Questions asked in Meta technical interviews',
-      topics: ['Array', 'Graph', 'Tree', 'System Design'],
-      rating: 4.8,
-      users: '22K+',
-      isPremium: true,
-      category: 'company',
-      url: 'https://leetcode.com/company/facebook/'
-    },
-    {
-      id: 9,
-      title: 'Graph Algorithms Complete',
-      author: 'GeeksforGeeks',
-      questions: 85,
-      completed: 0,
-      description: 'Comprehensive graph theory and algorithms',
-      topics: ['Graph', 'DFS', 'BFS', 'Shortest Path'],
-      rating: 4.6,
-      users: '15K+',
-      isPremium: false,
-      category: 'topic',
-      url: 'https://www.geeksforgeeks.org/graph-data-structure-and-algorithms/'
-    },
-    {
-      id: 10,
-      title: 'Top Interview 150',
-      author: 'LeetCode',
-      questions: 150,
-      completed: 0,
-      description: 'Top interview questions from LeetCode',
-      topics: ['Array', 'String', 'DP', 'Tree', 'Graph'],
-      rating: 4.7,
-      users: '45K+',
-      isPremium: false,
-      category: 'topic',
-      url: 'https://leetcode.com/studyplan/top-interview-150/'
-    },
   ]
 
   const filteredSheets = sheets.filter(sheet => {
@@ -185,8 +201,9 @@ export default function ExploreSheets() {
     return categoryMatch && searchMatch
   })
 
-  const handleStartPracticing = (url) => {
-    window.open(url, '_blank', 'noopener,noreferrer')
+  const handleStartPracticing = (sheetId) => {
+    // Navigate to question tracker with the selected sheet
+    navigate(`/question-tracker?sheet=${sheetId}`)
   }
 
   const handleFollowSheet = (sheetId) => {
@@ -344,9 +361,9 @@ export default function ExploreSheets() {
                   </div>
                   <button 
                     className="start-btn"
-                    onClick={() => handleStartPracticing(sheet.url)}
+                    onClick={() => handleStartPracticing(sheet.id)}
                   >
-                    {sheet.isPremium ? 'View Details' : 'Start Practicing'}
+                    View Questions
                   </button>
                 </div>
               </div>
@@ -450,9 +467,9 @@ export default function ExploreSheets() {
                     </div>
                     <button 
                       className="start-btn"
-                      onClick={() => handleStartPracticing(sheet.url)}
+                      onClick={() => handleStartPracticing(sheet.id)}
                     >
-                      {sheet.isPremium ? 'View Details' : 'Start Practicing'}
+                      View Questions
                     </button>
                   </div>
                 </div>

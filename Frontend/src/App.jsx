@@ -5,6 +5,7 @@ import Sidebar from './components/Sidebar'
 import Home from './components/Home'
 import ExploreSheets from './components/ExploreSheets'
 import Profile from './components/Profile'
+import QuestionTracker from './components/QuestionTracker'
 
 export default function App() {
   const [profile, setProfile] = useState(null)
@@ -48,7 +49,7 @@ export default function App() {
                   </div>
                 )
               } />
-              <Route path="/question-tracker" element={<div className="app-center">Question Tracker - Coming Soon</div>} />
+              <Route path="/question-tracker" element={<QuestionTracker />} />
               <Route path="/event-tracker" element={<div className="app-center">Event Tracker - Coming Soon</div>} />
               <Route path="/leaderboard" element={<div className="app-center">Leaderboard - Coming Soon</div>} />
             </Routes>
