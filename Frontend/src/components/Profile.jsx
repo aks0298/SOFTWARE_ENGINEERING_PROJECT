@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { MdOutlineEmail, MdOutlineLocationOn, MdOutlineSchool, MdEdit, MdSave, MdClose } from 'react-icons/md'
 import { HiOutlinePuzzle } from 'react-icons/hi'
 import { RiTrophyLine } from 'react-icons/ri'
+import Heatmap from './Heatmap'
 
 function StatCard({ title, value }) {
   return (
@@ -27,6 +28,11 @@ export default function Profile() {
   const [fetchingCodechef, setFetchingCodechef] = useState(false)
   const [codeforcesStats, setCodeforcesStats] = useState(null)
   const [fetchingCodeforces, setFetchingCodeforces] = useState(false)
+  
+  // Heatmap states
+  const [leetcodeHeatmap, setLeetcodeHeatmap] = useState(null)
+  const [codeforcesHeatmap, setCodeforcesHeatmap] = useState(null)
+  const [codechefHeatmap, setCodechefHeatmap] = useState(null)
 
   // Fetch user profile data
   useEffect(() => {
@@ -131,6 +137,24 @@ export default function Profile() {
 
       if (calendarData.success && calendarData.data?.matchedUser) {
         setLeetcodeCalendar(calendarData.data.matchedUser.userCalendar)
+        
+        // Process submission calendar for heatmap
+        const submissionCalendar = calendarData.data.matchedUser.userCalendar?.submissionCalendar
+        if (submissionCalendar) {
+          // Convert the submission calendar string to object
+          const heatmapData = {}
+          try {
+            const calendarObj = JSON.parse(submissionCalendar)
+            Object.keys(calendarObj).forEach(timestamp => {
+              const date = new Date(parseInt(timestamp) * 1000)
+              const dateStr = date.toISOString().split('T')[0]
+              heatmapData[dateStr] = calendarObj[timestamp]
+            })
+            setLeetcodeHeatmap(heatmapData)
+          } catch (e) {
+            console.error('Error parsing LeetCode submission calendar:', e)
+          }
+        }
       }
     } catch (error) {
       console.error('Error fetching LeetCode data:', error)
@@ -148,17 +172,20 @@ export default function Profile() {
       const response = await fetch(`http://localhost:3000/api/user/codechef/${username}?userId=${user.id}`)
       const data = await response.json()
 
-      if (data.success && data.data) {
+      if (response.ok && data.success && data.data) {
         setCodechefStats(data.data)
         // Refresh profile to get updated data from database
         await fetchUserProfile()
+        
+        // Fetch heatmap data
+        await fetchCodechefHeatmap(username)
       } else {
         console.error('Failed to fetch CodeChef data:', data.message)
-        alert(data.message || 'Failed to fetch CodeChef profile')
+        alert(data.message || 'Failed to fetch CodeChef profile. CodeChef may have limited public data access.')
       }
     } catch (error) {
       console.error('Error fetching CodeChef data:', error)
-      alert('Error fetching CodeChef profile. Please try again.')
+      alert('Error fetching CodeChef profile. Please check your internet connection and try again.')
     } finally {
       setFetchingCodechef(false)
     }
@@ -173,19 +200,56 @@ export default function Profile() {
       const response = await fetch(`http://localhost:3000/api/user/codeforces/${username}?userId=${user.id}`)
       const data = await response.json()
 
-      if (data.success && data.data) {
+      if (response.ok && data.success && data.data) {
         setCodeforcesStats(data.data)
         // Refresh profile to get updated data from database
         await fetchUserProfile()
+        
+        // Fetch heatmap data
+        await fetchCodeforcesHeatmap(username)
       } else {
         console.error('Failed to fetch Codeforces data:', data.message)
-        alert(data.message || 'Failed to fetch Codeforces profile')
+        alert(data.message || 'Failed to fetch Codeforces profile. Please check the username.')
       }
     } catch (error) {
       console.error('Error fetching Codeforces data:', error)
-      alert('Error fetching Codeforces profile. Please try again.')
+      alert('Error fetching Codeforces profile. Please check your internet connection and try again.')
     } finally {
       setFetchingCodeforces(false)
+    }
+  }
+
+  const fetchCodeforcesHeatmap = async (username) => {
+    if (!username) return
+    
+    try {
+      const response = await fetch(`http://localhost:3000/api/platforms/codeforces/heatmap/${username}`)
+      const data = await response.json()
+
+      if (response.ok && data.success && data.data) {
+        setCodeforcesHeatmap(data.data.submissionCalendar)
+      } else {
+        console.warn('Could not fetch Codeforces heatmap:', data.message)
+      }
+    } catch (error) {
+      console.error('Error fetching Codeforces heatmap:', error)
+    }
+  }
+
+  const fetchCodechefHeatmap = async (username) => {
+    if (!username) return
+    
+    try {
+      const response = await fetch(`http://localhost:3000/api/platforms/codechef/heatmap/${username}`)
+      const data = await response.json()
+
+      if (response.ok && data.success && data.data) {
+        setCodechefHeatmap(data.data.submissionCalendar)
+      } else {
+        console.warn('Could not fetch CodeChef heatmap:', data.message)
+      }
+    } catch (error) {
+      console.error('Error fetching CodeChef heatmap:', error)
     }
   }
 
@@ -663,6 +727,55 @@ export default function Profile() {
               <div>0</div>
               <div style={{ marginTop: '8px' }}>
                 {fetchingLeetcode ? 'Loading badges...' : 'No Badge found'}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Heatmaps Section */}
+        <section className="card">
+          <h3>Coding Activity Heatmaps</h3>
+          
+          {/* LeetCode Heatmap */}
+          {profileData?.platforms?.leetcode?.username && leetcodeHeatmap && Object.keys(leetcodeHeatmap).length > 0 && (
+            <Heatmap data={leetcodeHeatmap} platform="LeetCode" />
+          )}
+          
+          {/* Codeforces Heatmap */}
+          {profileData?.platforms?.codeforces?.username && codeforcesHeatmap && Object.keys(codeforcesHeatmap).length > 0 && (
+            <Heatmap data={codeforcesHeatmap} platform="Codeforces" />
+          )}
+          
+          {/* CodeChef Heatmap - with note about limited availability */}
+          {profileData?.platforms?.codechef?.username && (
+            <>
+              {codechefHeatmap && Object.keys(codechefHeatmap).length > 0 ? (
+                <Heatmap data={codechefHeatmap} platform="CodeChef" />
+              ) : (
+                <div style={{ 
+                  padding: '20px', 
+                  marginTop: '16px',
+                  backgroundColor: '#fff3cd',
+                  border: '1px solid #ffc107',
+                  borderRadius: '8px',
+                  color: '#856404'
+                }}>
+                  <strong>ℹ️ CodeChef Activity Data:</strong>
+                  <p style={{ marginTop: '8px', marginBottom: '0', fontSize: '14px' }}>
+                    CodeChef heatmap data is not publicly accessible without authentication. 
+                    Your profile stats are still tracked, but activity visualization is limited.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {!leetcodeHeatmap && !codeforcesHeatmap && !profileData?.platforms?.codechef?.username && (
+            <div style={{ textAlign: 'center', padding: '40px 0', color: '#666' }}>
+              <HiOutlinePuzzle style={{ fontSize: '48px', marginBottom: '16px', color: '#4CAF50' }} />
+              <div>No activity data available</div>
+              <div style={{ marginTop: '8px', fontSize: '14px' }}>
+                Connect your coding platforms and refresh stats to see your activity heatmaps
               </div>
             </div>
           )}

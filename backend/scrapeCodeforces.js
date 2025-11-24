@@ -42,10 +42,11 @@ async function scrapeCodeforcesProfile(username) {
       username: userData.handle || username,
       rating: userData.rating ? userData.rating.toString() : '',
       maxRating: maxRating.toString(),
-      globalRank: userData.rank || '',
-      maxGlobalRank: userData.maxRank || '',
+      globalRank: userData.rank || '', // This is the rank title (e.g., "grandmaster")
+      maxGlobalRank: userData.maxRank || '', // This is the max rank title
     };
 
+    console.log('✅ Successfully fetched Codeforces profile:', profileData);
     return profileData;
 
   } catch (error) {
@@ -64,4 +65,52 @@ async function scrapeCodeforcesProfile(username) {
   }
 }
 
-module.exports = { scrapeCodeforcesProfile };
+/**
+ * Fetches Codeforces user submission history for heatmap
+ * @param {string} username - Codeforces username
+ * @returns {Promise<Object>} Submission calendar data
+ */
+async function getCodeforcesSubmissions(username) {
+  try {
+    console.log(`Fetching Codeforces submissions for: ${username}`);
+
+    const response = await axios.get(`https://codeforces.com/api/user.status`, {
+      params: { handle: username, from: 1, count: 10000 },
+      timeout: 15000
+    });
+
+    if (response.data.status !== 'OK') {
+      throw new Error('Failed to fetch submissions from Codeforces API');
+    }
+
+    const submissions = response.data.result;
+    
+    // Filter only accepted solutions and group by date
+    const submissionCalendar = {};
+    
+    submissions.forEach(submission => {
+      if (submission.verdict === 'OK') {
+        const date = new Date(submission.creationTimeSeconds * 1000);
+        const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD format
+        
+        if (submissionCalendar[dateStr]) {
+          submissionCalendar[dateStr]++;
+        } else {
+          submissionCalendar[dateStr] = 1;
+        }
+      }
+    });
+
+    return {
+      submissionCalendar,
+      totalSubmissions: submissions.length,
+      acceptedSubmissions: Object.values(submissionCalendar).reduce((a, b) => a + b, 0)
+    };
+
+  } catch (error) {
+    console.error('Error fetching Codeforces submissions:', error.message);
+    throw error;
+  }
+}
+
+module.exports = { scrapeCodeforcesProfile, getCodeforcesSubmissions };

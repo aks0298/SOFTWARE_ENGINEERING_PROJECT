@@ -226,16 +226,23 @@ const getCodeforcesProfile = async (req, res) => {
     console.error("Codeforces scraping error:", error);
     
     // Handle specific error types
-    if (error.response?.status === 404) {
+    if (error.response?.status === 400 || error.response?.data?.comment?.includes('not found')) {
       return res.status(404).json({
         success: false,
-        message: "Codeforces user not found",
+        message: `Codeforces user '${username}' not found. Please check the username.`,
+      });
+    }
+    
+    if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+      return res.status(408).json({
+        success: false,
+        message: "Request timeout. Codeforces API is taking too long to respond. Please try again.",
       });
     }
     
     res.status(500).json({ 
       success: false,
-      message: "Failed to fetch Codeforces profile", 
+      message: "Failed to fetch Codeforces profile. The API may be temporarily unavailable.", 
       error: error.message 
     });
   }
@@ -289,13 +296,20 @@ const getCodeChefProfile = async (req, res) => {
     if (error.response?.status === 404) {
       return res.status(404).json({
         success: false,
-        message: "CodeChef user not found",
+        message: `CodeChef user '${username}' not found. Please check the username.`,
+      });
+    }
+    
+    if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+      return res.status(408).json({
+        success: false,
+        message: "Request timeout. CodeChef is taking too long to respond. Please try again.",
       });
     }
     
     res.status(500).json({ 
       success: false,
-      message: "Failed to fetch CodeChef profile", 
+      message: "Failed to fetch CodeChef profile. Note: CodeChef loads data dynamically and may have limited public data access.", 
       error: error.message 
     });
   }

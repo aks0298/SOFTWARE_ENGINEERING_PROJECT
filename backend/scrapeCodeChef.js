@@ -46,133 +46,91 @@ async function scrapeCodeChefProfile(username) {
       stars: ''
     };
 
-    // Extract current rating
-    // Rating is typically in a div with class 'rating-number'
-    const ratingElement = $('.rating-number');
-    if (ratingElement.length > 0) {
-      profileData.rating = ratingElement.text().trim();
+    // Modern CodeChef structure - Look for the rating widget
+    // Try to find rating in the header section
+    const ratingText = $('.rating-number, .rating').first().text().trim();
+    if (ratingText && /^\d+$/.test(ratingText)) {
+      profileData.rating = ratingText;
     }
 
-    // Extract star rating (visual representation of skill level)
-    // Stars are usually shown as a class or text near the username
-    const starElement = $('.rating');
-    if (starElement.length > 0) {
-      const starText = starElement.text().trim();
-      // Extract star count if present (e.g., "5★", "7 Star")
-      const starMatch = starText.match(/(\d+)\s*[★⭐]|(\d+)\s*Star/i);
+    // Alternative: Look for rating in header-detail section
+    if (!profileData.rating) {
+      $('.header-detail .rating-number').each((i, elem) => {
+        const text = $(elem).text().trim();
+        if (/^\d+$/.test(text)) {
+          profileData.rating = text;
+        }
+      });
+    }
+
+    // Extract star rating from the rating-star class or similar
+    const starElements = $('.rating-star, .rating span[class*="star"]');
+    if (starElements.length > 0) {
+      // Count star elements or extract from text
+      const starCount = starElements.length;
+      if (starCount > 0) {
+        profileData.stars = starCount.toString();
+      }
+    }
+
+    // Alternative star extraction from text
+    if (!profileData.stars) {
+      const fullText = $('body').text();
+      const starMatch = fullText.match(/(\d+)\s*[★⭐✰]|(\d+)\s*Star/i);
       if (starMatch) {
         profileData.stars = starMatch[1] || starMatch[2];
       }
     }
 
-    // Extract global rank and country rank
-    // The ranks are in .rating-ranks within li elements
-    const rankElements = $('.rating-ranks li');
-    rankElements.each((i, elem) => {
+    // Extract global rank - look in the ranking section
+    $('.rating-ranks li, .ranking-detail').each((i, elem) => {
       const text = $(elem).text().trim();
       
-      if (text.includes('Global Rank')) {
-        // Extract the number before "Global Rank"
-        const match = text.match(/(\d+)\s*Global Rank/i);
+      if (text.includes('Global') || text.includes('global')) {
+        const match = text.match(/(\d+(?:,\d+)*)/);
         if (match) {
-          profileData.globalRank = match[1];
+          profileData.globalRank = match[1].replace(/,/g, '');
         }
       }
       
-      if (text.includes('Country Rank')) {
-        // Extract the number before "Country Rank"
-        const match = text.match(/(\d+)\s*Country Rank/i);
+      if (text.includes('Country') || text.includes('country')) {
+        const match = text.match(/(\d+(?:,\d+)*)/);
         if (match) {
-          profileData.countryRank = match[1];
+          profileData.countryRank = match[1].replace(/,/g, '');
         }
       }
     });
 
-    // Fallback: Look for rank in links
-    if (!profileData.globalRank || !profileData.countryRank) {
-      $('.rating-ranks').find('a').each((i, elem) => {
-        const text = $(elem).text().trim();
-        const href = $(elem).attr('href') || '';
-        
-        // Global rank link usually contains 'global'
-        if (href.includes('global') || text.toLowerCase().includes('global')) {
-          const rankMatch = text.match(/(\d+)/);
-          if (rankMatch) {
-            profileData.globalRank = rankMatch[1];
-          }
-        }
-        
-        // Country rank link usually contains 'country'
-        if (href.includes('country') || text.toLowerCase().includes('country')) {
-          const rankMatch = text.match(/(\d+)/);
-          if (rankMatch) {
-            profileData.countryRank = rankMatch[1];
-          }
-        }
-      });
-    }
-
-    // Alternative approach: look for rank in specific sections
-    if (!profileData.globalRank || !profileData.countryRank) {
-      $('.rating-header').find('.rating-number, .rank').each((i, elem) => {
-        const parentText = $(elem).parent().text().toLowerCase();
-        const value = $(elem).text().trim();
-        
-        if (parentText.includes('global') && !profileData.globalRank) {
-          profileData.globalRank = value.replace(/\D/g, '');
-        }
-        if (parentText.includes('country') && !profileData.countryRank) {
-          profileData.countryRank = value.replace(/\D/g, '');
-        }
-      });
-    }
-
-    // Extract problems solved
-    // Look for "Total Problems Solved:" text
-    $('section').each((i, section) => {
-      const sectionText = $(section).text();
-      if (sectionText.includes('Total Problems Solved:')) {
-        const match = sectionText.match(/Total Problems Solved:\s*(\d+)/i);
-        if (match) {
-          profileData.problemsSolved = match[1];
-        }
+    // Extract problems solved - look in the problems section
+    $('.problems-solved, .problem-solved-count').each((i, elem) => {
+      const text = $(elem).text().trim();
+      const match = text.match(/(\d+(?:,\d+)*)/);
+      if (match) {
+        profileData.problemsSolved = match[1].replace(/,/g, '');
       }
     });
 
-    // Alternative: Check in the sidebar or other sections
+    // Alternative: Look for problems in sections
     if (!profileData.problemsSolved) {
-      $('.problems-solved, .contest-participated-count').each((i, elem) => {
-        const text = $(elem).text().trim();
-        const parentText = $(elem).parent().text().toLowerCase();
-        
-        if (parentText.includes('problem') && parentText.includes('solved')) {
-          const problemMatch = text.match(/(\d+)/);
-          if (problemMatch) {
-            profileData.problemsSolved = problemMatch[1];
-          }
-        }
-      });
-    }
-
-    // Another alternative: Check for "fully solved" pattern
-    if (!profileData.problemsSolved) {
-      $('.content section').each((i, section) => {
+      $('section, .section').each((i, section) => {
         const sectionText = $(section).text();
-        if (sectionText.toLowerCase().includes('fully solved')) {
-          const match = sectionText.match(/(\d+)\s*(?:problems?\s*)?fully\s*solved/i);
+        if (sectionText.includes('Problems Solved') || sectionText.includes('Fully Solved')) {
+          const match = sectionText.match(/(\d+(?:,\d+)*)\s*(?:Problems?|Fully)/i);
           if (match) {
-            profileData.problemsSolved = match[1];
+            profileData.problemsSolved = match[1].replace(/,/g, '');
           }
         }
       });
     }
 
-    // Check if we got any data (validation)
-    const hasData = Object.values(profileData).some(val => val !== '' && val !== username);
+    // Check if we got any meaningful data
+    const hasData = profileData.rating || profileData.stars || profileData.globalRank || profileData.problemsSolved;
     
     if (!hasData) {
-      console.warn('\nWarning: Could not extract profile data. The page structure may have changed.');
-      console.warn('HTML selectors may need to be updated.\n');
+      console.warn('\n⚠️  Warning: Could not extract much profile data from CodeChef.');
+      console.warn('The page structure may have changed or the profile may be private/incomplete.\n');
+    } else {
+      console.log('✅ Successfully extracted CodeChef profile data');
     }
 
     return profileData;
@@ -197,4 +155,117 @@ async function scrapeCodeChefProfile(username) {
   }
 }
 
-module.exports = { scrapeCodeChefProfile };
+/**
+ * Scrapes CodeChef user submission calendar for heatmap
+ * Note: CodeChef doesn't have a public API for submissions, so we scrape the HTML
+ * @param {string} username - CodeChef username
+ * @returns {Promise<Object>} Submission calendar data
+ */
+async function getCodeChefSubmissions(username) {
+  try {
+    const url = `https://www.codechef.com/users/${username}`;
+    
+    console.log(`Fetching CodeChef submissions for: ${username}`);
+
+    const response = await axios.get(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.5',
+      },
+      timeout: 10000
+    });
+
+    const $ = cheerio.load(response.data);
+    
+    // CodeChef has a heatmap section with data-date attributes
+    const submissionCalendar = {};
+    
+    // Look for heatmap data in the page - try multiple selectors
+    $('.day, .Calendar__day, [data-date]').each((i, elem) => {
+      const date = $(elem).attr('data-date');
+      const count = $(elem).attr('data-count') || $(elem).attr('data-level') || $(elem).attr('data-submissions');
+      
+      if (date && count && parseInt(count) > 0) {
+        submissionCalendar[date] = parseInt(count);
+      }
+    });
+
+    // Alternative: Look for SVG rect elements (if heatmap is rendered as SVG)
+    if (Object.keys(submissionCalendar).length === 0) {
+      $('rect[data-date], rect[data-level]').each((i, elem) => {
+        const date = $(elem).attr('data-date');
+        const level = $(elem).attr('data-level') || $(elem).attr('data-count');
+        
+        if (date && level && parseInt(level) > 0) {
+          submissionCalendar[date] = parseInt(level);
+        }
+      });
+    }
+
+    // Alternative: Look for calendar data in script tags or embedded JSON
+    if (Object.keys(submissionCalendar).length === 0) {
+      $('script').each((i, elem) => {
+        const scriptContent = $(elem).html();
+        if (scriptContent && (scriptContent.includes('heatmap') || scriptContent.includes('calendar') || scriptContent.includes('submission'))) {
+          // Try to extract calendar data from JavaScript variables
+          const patterns = [
+            /calendar["\']?\s*:\s*(\{[^}]+\}|\[[^\]]+\])/,
+            /heatmap["\']?\s*:\s*(\{[^}]+\}|\[[^\]]+\])/,
+            /submissions["\']?\s*:\s*(\{[^}]+\}|\[[^\]]+\])/,
+            /calendarData\s*=\s*(\{[^}]+\}|\[[^\]]+\])/
+          ];
+          
+          for (const pattern of patterns) {
+            const calendarMatch = scriptContent.match(pattern);
+            if (calendarMatch) {
+              try {
+                const calendarData = JSON.parse(calendarMatch[1]);
+                // Process the calendar data
+                if (Array.isArray(calendarData)) {
+                  calendarData.forEach(item => {
+                    if (item.date && item.count) {
+                      submissionCalendar[item.date] = item.count;
+                    }
+                  });
+                } else if (typeof calendarData === 'object') {
+                  Object.entries(calendarData).forEach(([key, value]) => {
+                    if (key && value) {
+                      submissionCalendar[key] = typeof value === 'number' ? value : parseInt(value) || 1;
+                    }
+                  });
+                }
+                
+                if (Object.keys(submissionCalendar).length > 0) {
+                  break; // Found data, stop searching
+                }
+              } catch (e) {
+                // Continue to next pattern
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const totalActiveDays = Object.keys(submissionCalendar).length;
+    
+    if (totalActiveDays === 0) {
+      console.warn('⚠️  Warning: Could not extract CodeChef heatmap data.');
+      console.warn('The heatmap may not be publicly visible or requires authentication.');
+    } else {
+      console.log(`✅ Successfully extracted ${totalActiveDays} days of CodeChef activity`);
+    }
+
+    return {
+      submissionCalendar,
+      totalActiveDays
+    };
+
+  } catch (error) {
+    console.error('Error fetching CodeChef submissions:', error.message);
+    throw error;
+  }
+}
+
+module.exports = { scrapeCodeChefProfile, getCodeChefSubmissions };

@@ -1,4 +1,6 @@
 const User = require("../models/User");
+const { getCodeforcesSubmissions } = require("../scrapeCodeforces");
+const { getCodeChefSubmissions } = require("../scrapeCodeChef");
 
 // Update platform details for a user
 const updatePlatform = async (req, res) => {
@@ -152,4 +154,44 @@ const getLeetcodeCalendar = async (req, res) => {
   }
 };
 
-module.exports = { updatePlatform, getLeetcodeStats, getLeetcodeCalendar };
+// Fetch Codeforces user submissions for heatmap
+const getCodeforcesHeatmap = async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    const heatmapData = await getCodeforcesSubmissions(username);
+    
+    res.json({ success: true, data: heatmapData });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+// Fetch CodeChef user submissions for heatmap
+const getCodeChefHeatmap = async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    const heatmapData = await getCodeChefSubmissions(username);
+    
+    res.json({ success: true, data: heatmapData });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+module.exports = { 
+  updatePlatform, 
+  getLeetcodeStats, 
+  getLeetcodeCalendar,
+  getCodeforcesHeatmap,
+  getCodeChefHeatmap
+};
