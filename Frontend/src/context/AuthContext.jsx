@@ -79,11 +79,13 @@ export const AuthProvider = ({ children }) => {
         id: data.user.id,
         email: data.user.email,
         name: data.user.name,
+        role: data.user.role || 'user',
       }
 
       setUser(userData)
       setIsAuthenticated(true)
       localStorage.setItem('user', JSON.stringify(userData))
+      localStorage.setItem('userId', data.user.id)
       
       setLoading(false)
       return { success: true, message: data.message }
@@ -99,6 +101,7 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false)
     setError(null)
     localStorage.removeItem('user')
+    localStorage.removeItem('userId')
   }
 
   const changePassword = async (currentPassword, newPassword) => {

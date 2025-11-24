@@ -1,13 +1,3 @@
-/*const express = require("express");
-const app = express();
-const port = 3000; // You can choose any available port
-app.get("/", (req, res) => {
-  res.send("Hello World from Express!");
-});
-app.listen(port, () => {
-  console.log(`Express server listening at http://localhost:${port}`);
-});
-*/
 const express = require("express");
 const cors = require("cors");
 const app = express();
@@ -17,6 +7,7 @@ require("dotenv").config({ path: "./.env" });
 const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
 const platformRoutes = require("./routes/platformRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 // Middleware to parse JSON
 app.use(express.json());
@@ -30,7 +21,8 @@ connectDB();
 // Use routes
 app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/platform", platformRoutes);
+app.use("/api/platforms", platformRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Default route
 app.get("/", (req, res) => {

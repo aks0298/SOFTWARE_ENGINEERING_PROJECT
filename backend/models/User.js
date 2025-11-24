@@ -21,6 +21,43 @@ const userSchema = new mongoose.Schema(
     dob: {
       type: Date,
     },
+    bio: {
+      type: String,
+      default: "",
+      maxlength: 500,
+    },
+    country: {
+      type: String,
+      default: "",
+    },
+    college: {
+      type: String,
+      default: "",
+    },
+    degree: {
+      type: String,
+      default: "",
+    },
+    branch: {
+      type: String,
+      default: "",
+    },
+    yearOfGraduation: {
+      type: Number,
+    },
+    profileImage: {
+      type: String,
+      default: "",
+    },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
     platforms: {
       leetcode: {
         username: { type: String, default: "" },
@@ -28,20 +65,21 @@ const userSchema = new mongoose.Schema(
         easy: { type: Number, default: 0 },
         medium: { type: Number, default: 0 },
         hard: { type: Number, default: 0 },
-      },
-      gfg: {
-        username: { type: String, default: "" },
-        solved: { type: Number, default: 0 },
+        globalRank: { type: String, default: "" },
       },
       codeforces: {
         username: { type: String, default: "" },
-        rating: { type: Number, default: 0 },
-        maxRating: { type: Number, default: 0 },
+        rating: { type: String, default: "" },
+        maxRating: { type: String, default: "" },
+        globalRank: { type: String, default: "" },
       },
       codechef: {
         username: { type: String, default: "" },
-        rating: { type: Number, default: 0 },
-        stars: { type: Number, default: 0 },
+        rating: { type: String, default: "" },
+        globalRank: { type: String, default: "" },
+        countryRank: { type: String, default: "" },
+        problemsSolved: { type: String, default: "" },
+        stars: { type: String, default: "" },
       },
     },
   },

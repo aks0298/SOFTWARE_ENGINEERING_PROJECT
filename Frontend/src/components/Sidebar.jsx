@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { AiOutlineHome, AiOutlineCalendar, AiOutlineSetting } from 'react-icons/ai'
 import { BsClipboardCheck, BsTrophy } from 'react-icons/bs'
-import { FiUser, FiLogOut } from 'react-icons/fi'
+import { FiUser, FiLogOut, FiShield } from 'react-icons/fi'
 import ChangePassword from './ChangePassword'
 
 export default function Sidebar() {
@@ -20,6 +20,10 @@ export default function Sidebar() {
     { path: '/question-tracker', icon: <BsClipboardCheck />, label: 'Question Tracker' },
     { path: '/event-tracker', icon: <AiOutlineCalendar />, label: 'Event Tracker' },
     { path: '/leaderboard', icon: <BsTrophy />, label: 'Leaderboard' },
+  ]
+
+  const adminMenuItems = [
+    { path: '/admin', icon: <FiShield />, label: 'Admin Panel' },
   ]
 
   const handleLogout = () => {
@@ -58,6 +62,21 @@ export default function Sidebar() {
             key={item.path}
             to={item.path}
             className={`sidebar-item ${location.pathname === item.path ? 'active' : ''}`}
+          >
+            <span className="sidebar-icon">{item.icon}</span>
+            <span className="sidebar-label">{item.label}</span>
+          </Link>
+        ))}
+        
+        {isAuthenticated && user?.role === 'admin' && (
+          <div className="sidebar-divider" />
+        )}
+        
+        {isAuthenticated && user?.role === 'admin' && adminMenuItems.map((item) => (
+          <Link
+            key={item.path}
+            to={item.path}
+            className={`sidebar-item admin-item ${location.pathname === item.path ? 'active' : ''}`}
           >
             <span className="sidebar-icon">{item.icon}</span>
             <span className="sidebar-label">{item.label}</span>
