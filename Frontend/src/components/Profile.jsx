@@ -29,6 +29,11 @@ export default function Profile() {
   const [codeforcesStats, setCodeforcesStats] = useState(null)
   const [fetchingCodeforces, setFetchingCodeforces] = useState(false)
   
+  // Individual platform edit states
+  const [editingLeetcode, setEditingLeetcode] = useState(false)
+  const [editingCodeforces, setEditingCodeforces] = useState(false)
+  const [editingCodechef, setEditingCodechef] = useState(false)
+  
   // Heatmap states
   const [leetcodeHeatmap, setLeetcodeHeatmap] = useState(null)
   const [codeforcesHeatmap, setCodeforcesHeatmap] = useState(null)
@@ -61,6 +66,19 @@ export default function Profile() {
       fetchCodeforcesData(profileData.platforms.codeforces.username)
     }
   }, [profileData?.platforms?.codeforces?.username])
+  
+  // Fetch heatmaps separately to ensure they load
+  useEffect(() => {
+    if (profileData?.platforms?.codeforces?.username && !codeforcesHeatmap) {
+      fetchCodeforcesHeatmap(profileData.platforms.codeforces.username)
+    }
+  }, [profileData?.platforms?.codeforces?.username])
+  
+  useEffect(() => {
+    if (profileData?.platforms?.codechef?.username && !codechefHeatmap) {
+      fetchCodechefHeatmap(profileData.platforms.codechef.username)
+    }
+  }, [profileData?.platforms?.codechef?.username])
 
   const fetchUserProfile = async () => {
     setLoading(true)
@@ -223,10 +241,14 @@ export default function Profile() {
     if (!username) return
     
     try {
+      console.log('Fetching Codeforces heatmap for:', username)
       const response = await fetch(`http://localhost:3000/api/platforms/codeforces/heatmap/${username}`)
       const data = await response.json()
+      
+      console.log('Codeforces heatmap response:', data)
 
       if (response.ok && data.success && data.data) {
+        console.log('Codeforces heatmap data:', data.data)
         setCodeforcesHeatmap(data.data.submissionCalendar)
       } else {
         console.warn('Could not fetch Codeforces heatmap:', data.message)
@@ -240,10 +262,14 @@ export default function Profile() {
     if (!username) return
     
     try {
+      console.log('Fetching CodeChef heatmap for:', username)
       const response = await fetch(`http://localhost:3000/api/platforms/codechef/heatmap/${username}`)
       const data = await response.json()
+      
+      console.log('CodeChef heatmap response:', data)
 
       if (response.ok && data.success && data.data) {
+        console.log('CodeChef heatmap data:', data.data)
         setCodechefHeatmap(data.data.submissionCalendar)
       } else {
         console.warn('Could not fetch CodeChef heatmap:', data.message)
@@ -285,6 +311,27 @@ export default function Profile() {
     } catch (error) {
       console.error('Error updating profile:', error)
       alert('Failed to update profile')
+    }
+  }
+
+  const handleSavePlatform = async (platformName) => {
+    try {
+      // Update platform username
+      const platformResponse = await fetch(`http://localhost:3000/api/user/${user.id}/platforms`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [platformName]: platformForm[platformName] }),
+      })
+
+      if (platformResponse.ok) {
+        await fetchUserProfile()
+        return true
+      }
+      return false
+    } catch (error) {
+      console.error(`Error updating ${platformName} platform:`, error)
+      alert(`Failed to update ${platformName} username`)
+      return false
     }
   }
 
@@ -430,222 +477,6 @@ export default function Profile() {
           <div className="banner-right">Connect</div>
         </header>
 
-        <section className="stats-row">
-          <StatCard title="Total Questions Solved" value={totalQuestions} />
-          <StatCard title="LeetCode Easy" value={leetcodeEasy} />
-          <StatCard title="LeetCode Medium" value={leetcodeMedium} />
-          <StatCard title="LeetCode Hard" value={leetcodeHard} />
-        </section>
-
-        <section className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3>Connected Platforms</h3>
-            {!isEditing && profileData.platforms?.leetcode?.username && (
-              <button 
-                onClick={() => fetchLeetcodeData(profileData.platforms.leetcode.username)}
-                disabled={fetchingLeetcode}
-                style={{
-                  padding: '8px 16px',
-                  backgroundColor: fetchingLeetcode ? '#ccc' : '#ffa116',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: fetchingLeetcode ? 'not-allowed' : 'pointer',
-                  fontSize: '14px'
-                }}
-              >
-                {fetchingLeetcode ? 'Refreshing...' : 'Refresh LeetCode Stats'}
-              </button>
-            )}
-          </div>
-          <div className="platforms-grid">
-            {/* LeetCode */}
-            <div className="platform-card">
-              <div className="platform-header">
-                <div className="platform-logo leetcode-logo">LC</div>
-                <h4>LeetCode</h4>
-              </div>
-              {isEditing ? (
-                <input
-                  type="text"
-                  name="leetcode"
-                  value={platformForm.leetcode}
-                  onChange={handlePlatformChange}
-                  placeholder="LeetCode username"
-                  className="platform-input"
-                />
-              ) : (
-                <div className="platform-username">
-                  {profileData.platforms?.leetcode?.username || 'Not connected'}
-                </div>
-              )}
-              {profileData.platforms?.leetcode?.username && (
-                <div className="platform-stats">
-                  {fetchingLeetcode ? (
-                    <div>Loading stats...</div>
-                  ) : leetcodeStats ? (
-                    <>
-                      <div>Solved: {totalQuestions}</div>
-                      <div>Easy: {leetcodeEasy}</div>
-                      <div>Medium: {leetcodeMedium}</div>
-                      <div>Hard: {leetcodeHard}</div>
-                      {leetcodeStats.matchedUser?.profile?.ranking && (
-                        <div>Global Rank: {leetcodeStats.matchedUser.profile.ranking}</div>
-                      )}
-                      {leetcodeCalendar && (
-                        <>
-                          <div>Streak: {leetcodeCalendar.streak} days</div>
-                          <div>Active Days: {leetcodeCalendar.totalActiveDays}</div>
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <div>Solved: {profileData.platforms.leetcode.solved}</div>
-                      <div>Easy: {profileData.platforms.leetcode.easy}</div>
-                      <div>Medium: {profileData.platforms.leetcode.medium}</div>
-                      <div>Hard: {profileData.platforms.leetcode.hard}</div>
-                      {profileData.platforms.leetcode.globalRank && (
-                        <div>Global Rank: {profileData.platforms.leetcode.globalRank}</div>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Codeforces */}
-            <div className="platform-card">
-              <div className="platform-header">
-                <div className="platform-logo codeforces-logo">CF</div>
-                <h4>Codeforces</h4>
-              </div>
-              {isEditing ? (
-                <input
-                  type="text"
-                  name="codeforces"
-                  value={platformForm.codeforces}
-                  onChange={handlePlatformChange}
-                  placeholder="Codeforces username"
-                  className="platform-input"
-                />
-              ) : (
-                <div className="platform-username">
-                  {profileData.platforms?.codeforces?.username || 'Not connected'}
-                </div>
-              )}
-              {profileData.platforms?.codeforces?.username && (
-                <>
-                  {!isEditing && (
-                    <button 
-                      onClick={() => fetchCodeforcesData(profileData.platforms.codeforces.username)}
-                      disabled={fetchingCodeforces}
-                      style={{
-                        width: '100%',
-                        padding: '6px 12px',
-                        marginTop: '8px',
-                        backgroundColor: fetchingCodeforces ? '#ccc' : '#1F8ACB',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: fetchingCodeforces ? 'not-allowed' : 'pointer',
-                        fontSize: '12px'
-                      }}
-                    >
-                      {fetchingCodeforces ? 'Fetching...' : 'Refresh Stats'}
-                    </button>
-                  )}
-                  <div className="platform-stats">
-                    {fetchingCodeforces ? (
-                      <div>Loading stats...</div>
-                    ) : (
-                      <>
-                        {profileData.platforms.codeforces.rating && (
-                          <div>Rating: {profileData.platforms.codeforces.rating}</div>
-                        )}
-                        {profileData.platforms.codeforces.maxRating && (
-                          <div>Max: {profileData.platforms.codeforces.maxRating}</div>
-                        )}
-                        {profileData.platforms.codeforces.globalRank && (
-                          <div>Rank: {profileData.platforms.codeforces.globalRank}</div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* CodeChef */}
-            <div className="platform-card">
-              <div className="platform-header">
-                <div className="platform-logo codechef-logo">CC</div>
-                <h4>CodeChef</h4>
-              </div>
-              {isEditing ? (
-                <input
-                  type="text"
-                  name="codechef"
-                  value={platformForm.codechef}
-                  onChange={handlePlatformChange}
-                  placeholder="CodeChef username"
-                  className="platform-input"
-                />
-              ) : (
-                <div className="platform-username">
-                  {profileData.platforms?.codechef?.username || 'Not connected'}
-                </div>
-              )}
-              {profileData.platforms?.codechef?.username && (
-                <>
-                  {!isEditing && (
-                    <button 
-                      onClick={() => fetchCodechefData(profileData.platforms.codechef.username)}
-                      disabled={fetchingCodechef}
-                      style={{
-                        width: '100%',
-                        padding: '6px 12px',
-                        marginTop: '8px',
-                        backgroundColor: fetchingCodechef ? '#ccc' : '#5B4638',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: fetchingCodechef ? 'not-allowed' : 'pointer',
-                        fontSize: '12px'
-                      }}
-                    >
-                      {fetchingCodechef ? 'Fetching...' : 'Refresh Stats'}
-                    </button>
-                  )}
-                  <div className="platform-stats">
-                    {fetchingCodechef ? (
-                      <div>Loading stats...</div>
-                    ) : (
-                      <>
-                        {profileData.platforms.codechef.rating && (
-                          <div>Rating: {profileData.platforms.codechef.rating}</div>
-                        )}
-                        {profileData.platforms.codechef.stars && (
-                          <div>Stars: {profileData.platforms.codechef.stars}⭐</div>
-                        )}
-                        {profileData.platforms.codechef.globalRank && (
-                          <div>Global Rank: {profileData.platforms.codechef.globalRank}</div>
-                        )}
-                        {profileData.platforms.codechef.countryRank && (
-                          <div>Country Rank: {profileData.platforms.codechef.countryRank}</div>
-                        )}
-                        {profileData.platforms.codechef.problemsSolved && (
-                          <div>Problems: {profileData.platforms.codechef.problemsSolved}</div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-
         <section className="card">
           <h3>Education Details</h3>
           {isEditing ? (
@@ -701,6 +532,370 @@ export default function Profile() {
           )}
         </section>
 
+        <section className="stats-row">
+          <StatCard title="Total Questions Solved" value={totalQuestions} />
+          <StatCard title="LeetCode Easy" value={leetcodeEasy} />
+          <StatCard title="LeetCode Medium" value={leetcodeMedium} />
+          <StatCard title="LeetCode Hard" value={leetcodeHard} />
+        </section>
+
+        <section className="card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <h3>Connected Platforms</h3>
+          </div>
+          <div className="platforms-grid">
+            {/* LeetCode */}
+            <div className="platform-card-new leetcode-card">
+              <div className="platform-card-header">
+                <div className="platform-icon-wrapper leetcode-bg">
+                  <span className="platform-icon-text">LC</span>
+                </div>
+                <div className="platform-title-section">
+                  <h4 className="platform-name">LeetCode</h4>
+                  {editingLeetcode ? (
+                    <input
+                      type="text"
+                      name="leetcode"
+                      value={platformForm.leetcode}
+                      onChange={handlePlatformChange}
+                      placeholder="Enter LeetCode username"
+                      className="platform-username-input"
+                    />
+                  ) : (
+                    <div className="platform-username-display">
+                      {profileData.platforms?.leetcode?.username ? (
+                        <>@{profileData.platforms.leetcode.username}</>
+                      ) : (
+                        <span className="not-connected">Not connected</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <button 
+                  className={editingLeetcode ? "platform-action-btn-small save-btn-small" : "platform-action-btn-small edit-btn-small"}
+                  onClick={async () => {
+                    if (editingLeetcode) {
+                      const saved = await handleSavePlatform('leetcode')
+                      if (saved) {
+                        setEditingLeetcode(false)
+                        // Fetch LeetCode data after saving
+                        if (platformForm.leetcode) {
+                          fetchLeetcodeData(platformForm.leetcode)
+                        }
+                      }
+                    } else {
+                      setEditingLeetcode(true)
+                    }
+                  }}
+                  title={editingLeetcode ? "Save" : "Edit"}
+                >
+                  {editingLeetcode ? (
+                    <>
+                      <MdSave size={14} />
+                      <span>Save</span>
+                    </>
+                  ) : (
+                    <>
+                      <MdEdit size={14} />
+                      <span>Edit</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              
+              {profileData.platforms?.leetcode?.username && !editingLeetcode && (
+                <>
+                  <div className="platform-stats-grid">
+                    {fetchingLeetcode ? (
+                      <div className="loading-stats">
+                        <div className="spinner"></div>
+                        <span>Loading stats...</span>
+                      </div>
+                    ) : leetcodeStats ? (
+                      <>
+                        <div className="stat-item primary-stat">
+                          <div className="stat-value">{totalQuestions}</div>
+                          <div className="stat-label">Total Solved</div>
+                        </div>
+                        <div className="stat-item easy-stat">
+                          <div className="stat-value">{leetcodeEasy}</div>
+                          <div className="stat-label">Easy</div>
+                        </div>
+                        <div className="stat-item medium-stat">
+                          <div className="stat-value">{leetcodeMedium}</div>
+                          <div className="stat-label">Medium</div>
+                        </div>
+                        <div className="stat-item hard-stat">
+                          <div className="stat-value">{leetcodeHard}</div>
+                          <div className="stat-label">Hard</div>
+                        </div>
+                        {leetcodeStats.matchedUser?.profile?.ranking && (
+                          <div className="stat-item rank-stat">
+                            <div className="stat-value">#{leetcodeStats.matchedUser.profile.ranking.toLocaleString()}</div>
+                            <div className="stat-label">Global Rank</div>
+                          </div>
+                        )}
+                        {leetcodeCalendar && (
+                          <>
+                            <div className="stat-item streak-stat">
+                              <div className="stat-value">{leetcodeCalendar.streak}</div>
+                              <div className="stat-label">Day Streak</div>
+                            </div>
+                            <div className="stat-item active-stat">
+                              <div className="stat-value">{leetcodeCalendar.totalActiveDays}</div>
+                              <div className="stat-label">Active Days</div>
+                            </div>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <div className="stat-item primary-stat">
+                          <div className="stat-value">{profileData.platforms.leetcode.solved || 0}</div>
+                          <div className="stat-label">Total Solved</div>
+                        </div>
+                        <div className="stat-item easy-stat">
+                          <div className="stat-value">{profileData.platforms.leetcode.easy || 0}</div>
+                          <div className="stat-label">Easy</div>
+                        </div>
+                        <div className="stat-item medium-stat">
+                          <div className="stat-value">{profileData.platforms.leetcode.medium || 0}</div>
+                          <div className="stat-label">Medium</div>
+                        </div>
+                        <div className="stat-item hard-stat">
+                          <div className="stat-value">{profileData.platforms.leetcode.hard || 0}</div>
+                          <div className="stat-label">Hard</div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <button 
+                    className="refresh-btn"
+                    onClick={() => fetchLeetcodeData(profileData.platforms.leetcode.username)}
+                    disabled={fetchingLeetcode}
+                  >
+                    <span>🔄</span> {fetchingLeetcode ? 'Refreshing...' : 'Refresh Stats'}
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Codeforces */}
+            <div className="platform-card-new codeforces-card">
+              <div className="platform-card-header">
+                <div className="platform-icon-wrapper codeforces-bg">
+                  <span className="platform-icon-text">CF</span>
+                </div>
+                <div className="platform-title-section">
+                  <h4 className="platform-name">Codeforces</h4>
+                  {editingCodeforces ? (
+                    <input
+                      type="text"
+                      name="codeforces"
+                      value={platformForm.codeforces}
+                      onChange={handlePlatformChange}
+                      placeholder="Enter Codeforces username"
+                      className="platform-username-input"
+                    />
+                  ) : (
+                    <div className="platform-username-display">
+                      {profileData.platforms?.codeforces?.username ? (
+                        <>@{profileData.platforms.codeforces.username}</>
+                      ) : (
+                        <span className="not-connected">Not connected</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <button 
+                  className={editingCodeforces ? "platform-action-btn-small save-btn-small" : "platform-action-btn-small edit-btn-small"}
+                  onClick={async () => {
+                    if (editingCodeforces) {
+                      const saved = await handleSavePlatform('codeforces')
+                      if (saved) {
+                        setEditingCodeforces(false)
+                        // Fetch Codeforces data after saving
+                        if (platformForm.codeforces) {
+                          fetchCodeforcesData(platformForm.codeforces)
+                        }
+                      }
+                    } else {
+                      setEditingCodeforces(true)
+                    }
+                  }}
+                  title={editingCodeforces ? "Save" : "Edit"}
+                >
+                  {editingCodeforces ? (
+                    <>
+                      <MdSave size={14} />
+                      <span>Save</span>
+                    </>
+                  ) : (
+                    <>
+                      <MdEdit size={14} />
+                      <span>Edit</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {profileData.platforms?.codeforces?.username && !editingCodeforces && (
+                <>
+                  <div className="platform-stats-grid">
+                    {fetchingCodeforces ? (
+                      <div className="loading-stats">
+                        <div className="spinner"></div>
+                        <span>Loading stats...</span>
+                      </div>
+                    ) : (
+                      <>
+                        {profileData.platforms.codeforces.rating && (
+                          <div className="stat-item primary-stat">
+                            <div className="stat-value">{profileData.platforms.codeforces.rating}</div>
+                            <div className="stat-label">Rating</div>
+                          </div>
+                        )}
+                        {profileData.platforms.codeforces.maxRating && (
+                          <div className="stat-item max-stat">
+                            <div className="stat-value">{profileData.platforms.codeforces.maxRating}</div>
+                            <div className="stat-label">Max Rating</div>
+                          </div>
+                        )}
+                        {profileData.platforms.codeforces.globalRank && (
+                          <div className="stat-item rank-stat">
+                            <div className="stat-value">#{profileData.platforms.codeforces.globalRank.toLocaleString()}</div>
+                            <div className="stat-label">Global Rank</div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <button 
+                    className="refresh-btn codeforces-btn"
+                    onClick={() => fetchCodeforcesData(profileData.platforms.codeforces.username)}
+                    disabled={fetchingCodeforces}
+                  >
+                    <span>🔄</span> {fetchingCodeforces ? 'Refreshing...' : 'Refresh Stats'}
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* CodeChef */}
+            <div className="platform-card-new codechef-card">
+              <div className="platform-card-header">
+                <div className="platform-icon-wrapper codechef-bg">
+                  <span className="platform-icon-text">CC</span>
+                </div>
+                <div className="platform-title-section">
+                  <h4 className="platform-name">CodeChef</h4>
+                  {editingCodechef ? (
+                    <input
+                      type="text"
+                      name="codechef"
+                      value={platformForm.codechef}
+                      onChange={handlePlatformChange}
+                      placeholder="Enter CodeChef username"
+                      className="platform-username-input"
+                    />
+                  ) : (
+                    <div className="platform-username-display">
+                      {profileData.platforms?.codechef?.username ? (
+                        <>@{profileData.platforms.codechef.username}</>
+                      ) : (
+                        <span className="not-connected">Not connected</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <button 
+                  className={editingCodechef ? "platform-action-btn-small save-btn-small" : "platform-action-btn-small edit-btn-small"}
+                  onClick={async () => {
+                    if (editingCodechef) {
+                      const saved = await handleSavePlatform('codechef')
+                      if (saved) {
+                        setEditingCodechef(false)
+                        // Fetch CodeChef data after saving
+                        if (platformForm.codechef) {
+                          fetchCodechefData(platformForm.codechef)
+                        }
+                      }
+                    } else {
+                      setEditingCodechef(true)
+                    }
+                  }}
+                  title={editingCodechef ? "Save" : "Edit"}
+                >
+                  {editingCodechef ? (
+                    <>
+                      <MdSave size={14} />
+                      <span>Save</span>
+                    </>
+                  ) : (
+                    <>
+                      <MdEdit size={14} />
+                      <span>Edit</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {profileData.platforms?.codechef?.username && !editingCodechef && (
+                <>
+                  <div className="platform-stats-grid">
+                    {fetchingCodechef ? (
+                      <div className="loading-stats">
+                        <div className="spinner"></div>
+                        <span>Loading stats...</span>
+                      </div>
+                    ) : (
+                      <>
+                        {profileData.platforms.codechef.rating && (
+                          <div className="stat-item primary-stat">
+                            <div className="stat-value">{profileData.platforms.codechef.rating}</div>
+                            <div className="stat-label">Rating</div>
+                          </div>
+                        )}
+                        {profileData.platforms.codechef.stars && (
+                          <div className="stat-item stars-stat">
+                            <div className="stat-value">{profileData.platforms.codechef.stars}⭐</div>
+                            <div className="stat-label">Stars</div>
+                          </div>
+                        )}
+                        {profileData.platforms.codechef.globalRank && (
+                          <div className="stat-item rank-stat">
+                            <div className="stat-value">#{profileData.platforms.codechef.globalRank.toLocaleString()}</div>
+                            <div className="stat-label">Global Rank</div>
+                          </div>
+                        )}
+                        {profileData.platforms.codechef.countryRank && (
+                          <div className="stat-item country-stat">
+                            <div className="stat-value">#{profileData.platforms.codechef.countryRank.toLocaleString()}</div>
+                            <div className="stat-label">Country Rank</div>
+                          </div>
+                        )}
+                        {profileData.platforms.codechef.problemsSolved && (
+                          <div className="stat-item problems-stat">
+                            <div className="stat-value">{profileData.platforms.codechef.problemsSolved}</div>
+                            <div className="stat-label">Problems Solved</div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <button 
+                    className="refresh-btn codechef-btn"
+                    onClick={() => fetchCodechefData(profileData.platforms.codechef.username)}
+                    disabled={fetchingCodechef}
+                  >
+                    <span>🔄</span> {fetchingCodechef ? 'Refreshing...' : 'Refresh Stats'}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
         <section className="card">
           <h3>Awards & Achievements</h3>
           {leetcodeCalendar?.dccBadges && leetcodeCalendar.dccBadges.length > 0 ? (
@@ -737,45 +932,81 @@ export default function Profile() {
           <h3>Coding Activity Heatmaps</h3>
           
           {/* LeetCode Heatmap */}
-          {profileData?.platforms?.leetcode?.username && leetcodeHeatmap && Object.keys(leetcodeHeatmap).length > 0 && (
-            <Heatmap data={leetcodeHeatmap} platform="LeetCode" />
+          {profileData?.platforms?.leetcode?.username && (
+            <>
+              {leetcodeHeatmap && Object.keys(leetcodeHeatmap).length > 0 ? (
+                <Heatmap data={leetcodeHeatmap} platform="LeetCode" />
+              ) : fetchingLeetcode ? (
+                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>
+                  <div className="spinner" style={{ margin: '0 auto 16px' }}></div>
+                  <div>Loading LeetCode heatmap...</div>
+                </div>
+              ) : null}
+            </>
           )}
           
           {/* Codeforces Heatmap */}
-          {profileData?.platforms?.codeforces?.username && codeforcesHeatmap && Object.keys(codeforcesHeatmap).length > 0 && (
-            <Heatmap data={codeforcesHeatmap} platform="Codeforces" />
-          )}
-          
-          {/* CodeChef Heatmap - with note about limited availability */}
-          {profileData?.platforms?.codechef?.username && (
+          {profileData?.platforms?.codeforces?.username && (
             <>
-              {codechefHeatmap && Object.keys(codechefHeatmap).length > 0 ? (
-                <Heatmap data={codechefHeatmap} platform="CodeChef" />
+              {codeforcesHeatmap && Object.keys(codeforcesHeatmap).length > 0 ? (
+                <Heatmap data={codeforcesHeatmap} platform="Codeforces" />
+              ) : fetchingCodeforces ? (
+                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>
+                  <div className="spinner" style={{ margin: '0 auto 16px' }}></div>
+                  <div>Loading Codeforces heatmap...</div>
+                </div>
               ) : (
                 <div style={{ 
                   padding: '20px', 
                   marginTop: '16px',
-                  backgroundColor: '#fff3cd',
-                  border: '1px solid #ffc107',
-                  borderRadius: '8px',
-                  color: '#856404'
+                  background: 'rgba(255,193,7,0.1)',
+                  border: '1px solid rgba(255,193,7,0.3)',
+                  borderRadius: '12px',
+                  color: 'var(--text)'
                 }}>
-                  <strong>ℹ️ CodeChef Activity Data:</strong>
-                  <p style={{ marginTop: '8px', marginBottom: '0', fontSize: '14px' }}>
-                    CodeChef heatmap data is not publicly accessible without authentication. 
-                    Your profile stats are still tracked, but activity visualization is limited.
+                  <strong>ℹ️ Codeforces Heatmap:</strong>
+                  <p style={{ marginTop: '8px', marginBottom: '0', fontSize: '14px', color: 'var(--muted)' }}>
+                    Click the "Refresh Stats" button to load your Codeforces activity heatmap.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+          
+          {/* CodeChef Heatmap */}
+          {profileData?.platforms?.codechef?.username && (
+            <>
+              {codechefHeatmap && Object.keys(codechefHeatmap).length > 0 ? (
+                <Heatmap data={codechefHeatmap} platform="CodeChef" />
+              ) : fetchingCodechef ? (
+                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>
+                  <div className="spinner" style={{ margin: '0 auto 16px' }}></div>
+                  <div>Loading CodeChef heatmap...</div>
+                </div>
+              ) : (
+                <div style={{ 
+                  padding: '20px', 
+                  marginTop: '16px',
+                  background: 'rgba(255,193,7,0.1)',
+                  border: '1px solid rgba(255,193,7,0.3)',
+                  borderRadius: '12px',
+                  color: 'var(--text)'
+                }}>
+                  <strong>ℹ️ CodeChef Heatmap:</strong>
+                  <p style={{ marginTop: '8px', marginBottom: '0', fontSize: '14px', color: 'var(--muted)' }}>
+                    Click the "Refresh Stats" button to load your CodeChef activity data. Note: CodeChef heatmap data may be limited.
                   </p>
                 </div>
               )}
             </>
           )}
 
-          {!leetcodeHeatmap && !codeforcesHeatmap && !profileData?.platforms?.codechef?.username && (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: '#666' }}>
-              <HiOutlinePuzzle style={{ fontSize: '48px', marginBottom: '16px', color: '#4CAF50' }} />
-              <div>No activity data available</div>
+          {!profileData?.platforms?.leetcode?.username && !profileData?.platforms?.codeforces?.username && !profileData?.platforms?.codechef?.username && (
+            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--muted)' }}>
+              <HiOutlinePuzzle style={{ fontSize: '48px', marginBottom: '16px', color: '#6366f1' }} />
+              <div>No platforms connected</div>
               <div style={{ marginTop: '8px', fontSize: '14px' }}>
-                Connect your coding platforms and refresh stats to see your activity heatmaps
+                Connect your coding platforms above to see your activity heatmaps
               </div>
             </div>
           )}

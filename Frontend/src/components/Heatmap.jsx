@@ -13,11 +13,11 @@ const Heatmap = ({ data, platform }) => {
 
   const getColor = (level) => {
     const colors = {
-      0: '#ebedf0',
-      1: '#9be9a8',
-      2: '#40c463',
-      3: '#30a14e',
-      4: '#216e39'
+      0: 'rgba(255,255,255,0.03)',
+      1: 'rgba(99,102,241,0.3)',
+      2: 'rgba(99,102,241,0.5)',
+      3: 'rgba(99,102,241,0.7)',
+      4: 'rgba(99,102,241,0.9)'
     }
     return colors[level] || colors[0]
   }
@@ -81,10 +81,19 @@ const Heatmap = ({ data, platform }) => {
   return (
     <div className="heatmap-container">
       <div className="heatmap-header">
-        <h3>{platform} Activity</h3>
+        <div className="heatmap-title">
+          <span className="platform-badge">{platform}</span>
+          <h3>Activity Heatmap</h3>
+        </div>
         <div className="heatmap-stats">
-          <span>{totalSubmissions} submissions in the last year</span>
-          <span>Active on {totalDays} days</span>
+          <div className="stat-box">
+            <div className="stat-number">{totalSubmissions}</div>
+            <div className="stat-text">Total Submissions</div>
+          </div>
+          <div className="stat-box">
+            <div className="stat-number">{totalDays}</div>
+            <div className="stat-text">Active Days</div>
+          </div>
         </div>
       </div>
       
