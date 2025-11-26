@@ -155,117 +155,40 @@ async function scrapeCodeChefProfile(username) {
   }
 }
 
-/**
- * Scrapes CodeChef user submission calendar for heatmap
- * Note: CodeChef doesn't have a public API for submissions, so we scrape the HTML
- * @param {string} username - CodeChef username
- * @returns {Promise<Object>} Submission calendar data
- */
+const puppeteer = require("puppeteer");
+
 async function getCodeChefSubmissions(username) {
-  try {
-    const url = `https://www.codechef.com/users/${username}`;
-    
-    console.log(`Fetching CodeChef submissions for: ${username}`);
+  console.log(`Fetching heatmap for ${username} using headless browser...`);
 
-    const response = await axios.get(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5',
-      },
-      timeout: 10000
-    });
+  const browser = await puppeteer.launch({
+    headless: "new",
+    args: ["--no-sandbox", "--disable-setuid-sandbox"]
+  });
 
-    const $ = cheerio.load(response.data);
-    
-    // CodeChef has a heatmap section with data-date attributes
-    const submissionCalendar = {};
-    
-    // Look for heatmap data in the page - try multiple selectors
-    $('.day, .Calendar__day, [data-date]').each((i, elem) => {
-      const date = $(elem).attr('data-date');
-      const count = $(elem).attr('data-count') || $(elem).attr('data-level') || $(elem).attr('data-submissions');
-      
-      if (date && count && parseInt(count) > 0) {
-        submissionCalendar[date] = parseInt(count);
-      }
-    });
+  const page = await browser.newPage();
+  await page.goto(`https://www.codechef.com/users/${username}`, {
+    waitUntil: "networkidle2"
+  });
 
-    // Alternative: Look for SVG rect elements (if heatmap is rendered as SVG)
-    if (Object.keys(submissionCalendar).length === 0) {
-      $('rect[data-date], rect[data-level]').each((i, elem) => {
-        const date = $(elem).attr('data-date');
-        const level = $(elem).attr('data-level') || $(elem).attr('data-count');
-        
-        if (date && level && parseInt(level) > 0) {
-          submissionCalendar[date] = parseInt(level);
-        }
-      });
-    }
+  // Wait for heatmap to be injected
+  await page.waitForSelector("#js-heatmap svg rect.day", { timeout: 15000 });
 
-    // Alternative: Look for calendar data in script tags or embedded JSON
-    if (Object.keys(submissionCalendar).length === 0) {
-      $('script').each((i, elem) => {
-        const scriptContent = $(elem).html();
-        if (scriptContent && (scriptContent.includes('heatmap') || scriptContent.includes('calendar') || scriptContent.includes('submission'))) {
-          // Try to extract calendar data from JavaScript variables
-          const patterns = [
-            /calendar["\']?\s*:\s*(\{[^}]+\}|\[[^\]]+\])/,
-            /heatmap["\']?\s*:\s*(\{[^}]+\}|\[[^\]]+\])/,
-            /submissions["\']?\s*:\s*(\{[^}]+\}|\[[^\]]+\])/,
-            /calendarData\s*=\s*(\{[^}]+\}|\[[^\]]+\])/
-          ];
-          
-          for (const pattern of patterns) {
-            const calendarMatch = scriptContent.match(pattern);
-            if (calendarMatch) {
-              try {
-                const calendarData = JSON.parse(calendarMatch[1]);
-                // Process the calendar data
-                if (Array.isArray(calendarData)) {
-                  calendarData.forEach(item => {
-                    if (item.date && item.count) {
-                      submissionCalendar[item.date] = item.count;
-                    }
-                  });
-                } else if (typeof calendarData === 'object') {
-                  Object.entries(calendarData).forEach(([key, value]) => {
-                    if (key && value) {
-                      submissionCalendar[key] = typeof value === 'number' ? value : parseInt(value) || 1;
-                    }
-                  });
-                }
-                
-                if (Object.keys(submissionCalendar).length > 0) {
-                  break; // Found data, stop searching
-                }
-              } catch (e) {
-                // Continue to next pattern
-              }
-            }
-          }
-        }
-      });
-    }
+  const heatmapData = await page.evaluate(() => {
+    const cells = document.querySelectorAll("#js-heatmap svg rect.day");
 
-    const totalActiveDays = Object.keys(submissionCalendar).length;
-    
-    if (totalActiveDays === 0) {
-      console.warn('⚠️  Warning: Could not extract CodeChef heatmap data.');
-      console.warn('The heatmap may not be publicly visible or requires authentication.');
-    } else {
-      console.log(`✅ Successfully extracted ${totalActiveDays} days of CodeChef activity`);
-    }
+    return Array.from(cells).map(cell => ({
+      date: cell.getAttribute("data-date"),
+      count: parseInt(cell.getAttribute("data-count") || 0),
+      category: parseInt(cell.getAttribute("category") || 0)
+    }));
+  });
 
-    return {
-      submissionCalendar,
-      totalActiveDays
-    };
+  await browser.close();
 
-  } catch (error) {
-    console.error('Error fetching CodeChef submissions:', error.message);
-    throw error;
-  }
+  return {
+    totalDays: heatmapData.length,
+    heatmap: heatmapData
+  };
 }
 
 module.exports = { scrapeCodeChefProfile, getCodeChefSubmissions };
