@@ -507,6 +507,61 @@ body,html,#root{height:100%;font-family:Inter,system-ui,-apple-system,BlinkMacSy
 .education-details div{font-size:14px;color:var(--muted);padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
 .education-details div:last-child{border-bottom:none}
 
+/* Custom Sheet Creator */
+.custom-sheet-container{padding:20px;max-width:1000px;margin:0 auto}
+.custom-sheet-header{text-align:center;margin-bottom:40px}
+.custom-sheet-header h2{font-size:28px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.custom-sheet-subtitle{color:var(--muted);font-size:16px}
+.create-sheet-prompt{text-align:center;padding:60px 20px;background:var(--card);border-radius:16px;border:2px dashed rgba(255,255,255,0.1)}
+.prompt-icon{font-size:64px;color:var(--accent);margin-bottom:20px}
+.create-sheet-prompt h3{font-size:24px;margin-bottom:12px;color:var(--text)}
+.create-sheet-prompt p{color:var(--muted);margin-bottom:24px}
+.create-sheet-btn{background:linear-gradient(135deg,var(--accent),#ff6b00);color:#000;padding:14px 32px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform 0.3s,box-shadow 0.3s}
+.create-sheet-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,138,0,0.3)}
+.existing-custom-sheets{margin-top:40px;text-align:left}
+.existing-custom-sheets h4{font-size:20px;margin-bottom:20px;color:var(--text)}
+.sheet-creator{background:var(--card);border-radius:16px;padding:32px;border:1px solid rgba(255,255,255,0.08)}
+.creator-header{margin-bottom:24px}
+.back-btn{background:rgba(255,255,255,0.05);color:var(--text);padding:10px 20px;border:1px solid rgba(255,255,255,0.1);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;transition:all 0.3s}
+.back-btn:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2)}
+.sheet-info-form{display:flex;flex-direction:column;gap:32px}
+.form-section{background:rgba(255,255,255,0.02);padding:24px;border-radius:12px;border:1px solid rgba(255,255,255,0.05)}
+.form-section h3{font-size:18px;font-weight:600;margin-bottom:20px;color:var(--text)}
+.form-input,.form-textarea{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:12px 16px;border-radius:8px;color:var(--text);font-size:14px;outline:none;font-family:inherit;transition:all 0.3s}
+.form-input:focus,.form-textarea:focus{border-color:var(--accent);background:rgba(255,255,255,0.08);box-shadow:0 0 0 3px rgba(255,138,0,0.1)}
+.form-textarea{resize:vertical;min-height:80px}
+.question-form{display:flex;flex-direction:column;gap:16px}
+.add-question-btn{background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(168,85,247,0.2));color:#a78bfa;padding:12px 24px;border:2px solid rgba(99,102,241,0.4);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;transition:all 0.3s;align-self:flex-start}
+.add-question-btn:hover:not(:disabled){background:linear-gradient(135deg,rgba(99,102,241,0.3),rgba(168,85,247,0.3));border-color:rgba(99,102,241,0.6);transform:translateY(-2px)}
+.add-question-btn:disabled{opacity:0.5;cursor:not-allowed}
+.questions-list-section{background:rgba(0,0,0,0.2);padding:24px;border-radius:12px;border:1px solid rgba(255,255,255,0.05)}
+.questions-list-section h3{font-size:18px;margin-bottom:20px;color:var(--text)}
+.questions-preview{display:flex;flex-direction:column;gap:12px}
+.question-card{display:flex;gap:16px;background:rgba(255,255,255,0.03);padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);transition:all 0.3s}
+.question-card:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.12)}
+.question-number{width:32px;height:32px;background:var(--accent);color:#000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.question-content{flex:1}
+.question-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px}
+.question-link{display:inline-flex;align-items:center;gap:4px;color:#4a90e2;font-size:13px;text-decoration:none;margin-bottom:8px;word-break:break-all}
+.question-link:hover{text-decoration:underline}
+.question-notes{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.remove-question-btn{background:rgba(239,68,68,0.1);color:#ef4444;padding:8px;border:1px solid rgba(239,68,68,0.3);border-radius:8px;cursor:pointer;font-size:18px;transition:all 0.3s;flex-shrink:0;height:fit-content}
+.remove-question-btn:hover{background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.5)}
+.creator-actions{text-align:center;padding:24px;background:rgba(255,255,255,0.02);border-radius:12px;border:1px solid rgba(255,255,255,0.05)}
+.save-sheet-btn{background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(22,163,74,0.2));color:#4ade80;padding:14px 32px;border:2px solid rgba(34,197,94,0.4);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:700;transition:all 0.3s}
+.save-sheet-btn:hover:not(:disabled){background:linear-gradient(135deg,rgba(34,197,94,0.3),rgba(22,163,74,0.3));border-color:rgba(34,197,94,0.6);transform:translateY(-2px);box-shadow:0 6px 20px rgba(34,197,94,0.3)}
+.save-sheet-btn:disabled{opacity:0.5;cursor:not-allowed}
+.helper-text{color:var(--muted);font-size:13px;margin-top:12px}
+.sheet-actions{display:flex;gap:12px;align-items:center}
+.edit-btn{background:rgba(99,102,241,0.1);color:#818cf8;padding:10px 20px;border:1px solid rgba(99,102,241,0.3);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;transition:all 0.3s}
+.edit-btn:hover{background:rgba(99,102,241,0.2);border-color:rgba(99,102,241,0.5);transform:translateY(-2px)}
+.delete-btn{background:linear-gradient(135deg,rgba(239,68,68,0.3),rgba(220,38,38,0.3));color:#fff;padding:12px 24px;border:2px solid rgba(239,68,68,0.6);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;transition:all 0.3s;box-shadow:0 2px 8px rgba(239,68,68,0.2)}
+.delete-btn:hover{background:linear-gradient(135deg,rgba(239,68,68,0.5),rgba(220,38,38,0.5));border-color:rgba(239,68,68,0.9);transform:translateY(-2px);box-shadow:0 4px 16px rgba(239,68,68,0.4)}
+.sheet-item.custom{border:2px solid rgba(255,138,0,0.2)}
+.sheet-item.custom:hover{border-color:rgba(255,138,0,0.4)}
+.creator-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.creator-header h2{font-size:24px;color:var(--text);margin:0}
+
 @media (max-width:900px){
   .profile-root{flex-direction:column}
   .details-grid{grid-template-columns:1fr}

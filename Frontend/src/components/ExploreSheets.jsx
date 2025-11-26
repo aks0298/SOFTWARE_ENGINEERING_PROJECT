@@ -1,12 +1,12 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FaGoogle, FaMicrosoft, FaAmazon, FaApple, FaUber } from 'react-icons/fa'
 import { SiNetflix, SiAdobe, SiAirbnb, SiMeta } from 'react-icons/si'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
-import { AiOutlineStar, AiOutlinePlus, AiOutlineCheck } from 'react-icons/ai'
-import { BsBookmark, BsSearch, BsFilter } from 'react-icons/bs'
+import { AiOutlineStar, AiOutlinePlus, AiOutlineCheck, AiOutlineDelete } from 'react-icons/ai'
+import { BsBookmark, BsSearch, BsFilter, BsLink45Deg } from 'react-icons/bs'
 import { IoSearchOutline } from 'react-icons/io5'
-import { MdOutlineLock } from 'react-icons/md'
+import { MdOutlineLock, MdEdit, MdSave, MdClose } from 'react-icons/md'
 
 export default function ExploreSheets() {
   const navigate = useNavigate()
@@ -14,6 +14,19 @@ export default function ExploreSheets() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [followedSheets, setFollowedSheets] = useState([])
+  const [customSheets, setCustomSheets] = useState([])
+  const [isCreatingSheet, setIsCreatingSheet] = useState(false)
+  const [editingSheetId, setEditingSheetId] = useState(null)
+  const [currentSheet, setCurrentSheet] = useState({
+    title: '',
+    description: '',
+    questions: []
+  })
+  const [currentQuestion, setCurrentQuestion] = useState({
+    title: '',
+    link: '',
+    notes: ''
+  })
 
   const categories = [
     { id: 'all', name: 'All Sheets', count: 30 },
@@ -25,6 +38,7 @@ export default function ExploreSheets() {
   const mainTabs = [
     { id: 'explore', name: 'Explore Sheets' },
     { id: 'mysheets', name: 'My Sheets' },
+    { id: 'custom', name: 'Create Custom' },
   ]
 
   const exploreTabs = [
@@ -35,6 +49,25 @@ export default function ExploreSheets() {
   ]
 
   const [exploreSubTab, setExploreSubTab] = useState('popular')
+
+  // Load custom sheets from localStorage on mount
+  useEffect(() => {
+    const savedSheets = localStorage.getItem('customSheets')
+    if (savedSheets) {
+      try {
+        setCustomSheets(JSON.parse(savedSheets))
+      } catch (error) {
+        console.error('Error loading custom sheets:', error)
+      }
+    }
+  }, [])
+
+  // Save custom sheets to localStorage whenever they change
+  useEffect(() => {
+    if (customSheets.length > 0) {
+      localStorage.setItem('customSheets', JSON.stringify(customSheets))
+    }
+  }, [customSheets])
 
   const sheets = [
     {
@@ -219,6 +252,60 @@ export default function ExploreSheets() {
   }
 
   const mySheetsList = sheets.filter(sheet => followedSheets.includes(sheet.id))
+
+  const handleAddQuestion = () => {
+    if (currentQuestion.title && currentQuestion.link) {
+      setCurrentSheet({
+        ...currentSheet,
+        questions: [...currentSheet.questions, { ...currentQuestion, id: Date.now() }]
+      })
+      setCurrentQuestion({ title: '', link: '', notes: '' })
+    }
+  }
+
+  const handleRemoveQuestion = (questionId) => {
+    setCurrentSheet({
+      ...currentSheet,
+      questions: currentSheet.questions.filter(q => q.id !== questionId)
+    })
+  }
+
+  const handleEditSheet = (sheet) => {
+    setCurrentSheet(sheet)
+    setEditingSheetId(sheet.id)
+    setIsCreatingSheet(true)
+  }
+
+  const handleSaveCustomSheet = () => {
+    if (currentSheet.title && currentSheet.questions.length > 0) {
+      if (editingSheetId) {
+        // Update existing sheet
+        setCustomSheets(customSheets.map(sheet => 
+          sheet.id === editingSheetId ? currentSheet : sheet
+        ))
+        alert('Custom sheet updated successfully!')
+      } else {
+        // Create new sheet
+        const newSheet = {
+          ...currentSheet,
+          id: `custom-${Date.now()}`,
+          author: 'You',
+          completed: 0,
+          rating: 0,
+          users: '1',
+          isPremium: false,
+          category: 'custom',
+          topics: ['Custom'],
+          isCustom: true
+        }
+        setCustomSheets([...customSheets, newSheet])
+        alert('Custom sheet created successfully!')
+      }
+      setCurrentSheet({ title: '', description: '', questions: [] })
+      setEditingSheetId(null)
+      setIsCreatingSheet(false)
+    }
+  }
 
   return (
     <div className="explore-container">
@@ -474,6 +561,216 @@ export default function ExploreSheets() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Create Custom Sheet Content */}
+      {selectedTab === 'custom' && (
+        <div className="custom-sheet-container">
+          <div className="custom-sheet-header">
+            <h2>Create Your Custom Question Sheet</h2>
+            <p className="custom-sheet-subtitle">
+              Build your personalized collection of coding problems by adding question links, titles, and notes
+            </p>
+          </div>
+
+          {!isCreatingSheet ? (
+            <div className="create-sheet-prompt">
+              <div className="prompt-icon">
+                <BsLink45Deg />
+              </div>
+              <h3>Start Building Your Custom Sheet</h3>
+              <p>Create a curated list of questions tailored to your learning goals</p>
+              <button 
+                className="create-sheet-btn"
+                onClick={() => setIsCreatingSheet(true)}
+              >
+                <AiOutlinePlus /> New Custom Sheet
+              </button>
+
+              {customSheets.length > 0 && (
+                <div className="existing-custom-sheets">
+                  <h4>Your Custom Sheets ({customSheets.length})</h4>
+                  <div className="sheets-list">
+                    {customSheets.map((sheet) => (
+                      <div key={sheet.id} className="sheet-item custom">
+                        <div className="sheet-item-header">
+                          <div className="sheet-item-info">
+                            <h3 className="sheet-item-title">{sheet.title}</h3>
+                            <p className="sheet-item-author">by {sheet.author}</p>
+                            <p className="sheet-item-description">{sheet.description || 'Custom question sheet'}</p>
+                          </div>
+                          <div className="sheet-actions">
+                            <button 
+                              className="edit-btn"
+                              onClick={() => handleEditSheet(sheet)}
+                            >
+                              <MdEdit /> Edit
+                            </button>
+                            <button 
+                              className="delete-btn"
+                              onClick={() => setCustomSheets(customSheets.filter(s => s.id !== sheet.id))}
+                            >
+                              <AiOutlineDelete /> Delete
+                            </button>
+                          </div>
+                        </div>
+                        <div className="sheet-item-stats">
+                          <div className="stat-item">
+                            <span className="stat-label">Questions</span>
+                            <span className="stat-value">{sheet.questions.length}</span>
+                          </div>
+                        </div>
+                        <div className="sheet-item-footer">
+                          <button 
+                            className="start-btn"
+                            onClick={() => navigate(`/question-tracker?sheet=${sheet.id}`)}
+                          >
+                            View Questions
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="sheet-creator">
+              <div className="creator-header">
+                <h2>{editingSheetId ? 'Edit Custom Sheet' : 'Create New Custom Sheet'}</h2>
+                <button 
+                  className="back-btn"
+                  onClick={() => {
+                    setIsCreatingSheet(false)
+                    setEditingSheetId(null)
+                    setCurrentSheet({ title: '', description: '', questions: [] })
+                    setCurrentQuestion({ title: '', link: '', notes: '' })
+                  }}
+                >
+                  <MdClose /> Cancel
+                </button>
+              </div>
+
+              <div className="sheet-info-form">
+                <div className="form-section">
+                  <h3>Sheet Details</h3>
+                  <div className="form-group">
+                    <label>Sheet Title *</label>
+                    <input
+                      type="text"
+                      placeholder="e.g., My FAANG Preparation"
+                      value={currentSheet.title}
+                      onChange={(e) => setCurrentSheet({ ...currentSheet, title: e.target.value })}
+                      className="form-input"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Description (Optional)</label>
+                    <textarea
+                      placeholder="Brief description of your sheet..."
+                      value={currentSheet.description}
+                      onChange={(e) => setCurrentSheet({ ...currentSheet, description: e.target.value })}
+                      className="form-textarea"
+                      rows="3"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-section">
+                  <h3>Add Questions</h3>
+                  <div className="question-form">
+                    <div className="form-group">
+                      <label>Question Title *</label>
+                      <input
+                        type="text"
+                        placeholder="e.g., Two Sum, Valid Parentheses"
+                        value={currentQuestion.title}
+                        onChange={(e) => setCurrentQuestion({ ...currentQuestion, title: e.target.value })}
+                        className="form-input"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Question Link *</label>
+                      <input
+                        type="url"
+                        placeholder="https://leetcode.com/problems/..."
+                        value={currentQuestion.link}
+                        onChange={(e) => setCurrentQuestion({ ...currentQuestion, link: e.target.value })}
+                        className="form-input"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Notes (Optional)</label>
+                      <textarea
+                        placeholder="Add notes, hints, or key concepts..."
+                        value={currentQuestion.notes}
+                        onChange={(e) => setCurrentQuestion({ ...currentQuestion, notes: e.target.value })}
+                        className="form-textarea"
+                        rows="2"
+                      />
+                    </div>
+                    <button 
+                      className="add-question-btn"
+                      onClick={handleAddQuestion}
+                      disabled={!currentQuestion.title || !currentQuestion.link}
+                    >
+                      <AiOutlinePlus /> Add Question
+                    </button>
+                  </div>
+                </div>
+
+                {currentSheet.questions.length > 0 && (
+                  <div className="questions-list-section">
+                    <h3>Questions Added ({currentSheet.questions.length})</h3>
+                    <div className="questions-preview">
+                      {currentSheet.questions.map((question, index) => (
+                        <div key={question.id} className="question-card">
+                          <div className="question-number">{index + 1}</div>
+                          <div className="question-content">
+                            <h4 className="question-title">{question.title}</h4>
+                            <a 
+                              href={question.link} 
+                              target="_blank" 
+                              rel="noopener noreferrer" 
+                              className="question-link"
+                            >
+                              <BsLink45Deg /> {question.link}
+                            </a>
+                            {question.notes && (
+                              <p className="question-notes">
+                                <strong>Notes:</strong> {question.notes}
+                              </p>
+                            )}
+                          </div>
+                          <button 
+                            className="remove-question-btn"
+                            onClick={() => handleRemoveQuestion(question.id)}
+                          >
+                            <AiOutlineDelete />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="creator-actions">
+                  <button 
+                    className="save-sheet-btn"
+                    onClick={handleSaveCustomSheet}
+                    disabled={!currentSheet.title || currentSheet.questions.length === 0}
+                  >
+                    <MdSave /> {editingSheetId ? 'Update Sheet' : 'Save Custom Sheet'}
+                  </button>
+                  <p className="helper-text">
+                    {!currentSheet.title && 'Please add a sheet title. '}
+                    {currentSheet.questions.length === 0 && 'Add at least one question to create the sheet.'}
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>
