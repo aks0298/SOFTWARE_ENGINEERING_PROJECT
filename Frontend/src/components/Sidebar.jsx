@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { AiOutlineHome, AiOutlineCalendar, AiOutlineSetting } from 'react-icons/ai'
+import { AiOutlineHome, AiOutlineCalendar, AiOutlineSetting, AiOutlineCode } from 'react-icons/ai'
 import { BsClipboardCheck, BsTrophy } from 'react-icons/bs'
 import { FiUser, FiLogOut, FiShield } from 'react-icons/fi'
 import ChangePassword from './ChangePassword'
@@ -18,6 +18,7 @@ export default function Sidebar() {
     { path: '/explore', icon: <BsClipboardCheck />, label: 'Explore Sheets' },
     { path: '/profile', icon: <FiUser />, label: 'Profile' },
     { path: '/question-tracker', icon: <BsClipboardCheck />, label: 'Question Tracker' },
+    { path: '/study-analysis', icon: <AiOutlineCode />, label: 'Study Analysis' },
     { path: '/event-tracker', icon: <AiOutlineCalendar />, label: 'Event Tracker' },
     { path: '/leaderboard', icon: <BsTrophy />, label: 'Leaderboard' },
   ]

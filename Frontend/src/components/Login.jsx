@@ -106,7 +106,6 @@ export default function Login({ onClose }) {
               <div className="form-group">
                 <label>Name</label>
                 <div className="input-wrapper">
-                  <FiUser className="input-icon" />
                   <input
                     type="text"
                     name="name"
@@ -115,19 +114,20 @@ export default function Login({ onClose }) {
                     onChange={handleChange}
                     required={isSignUp}
                   />
+                  <FiUser className="input-icon" />
                 </div>
               </div>
 
               <div className="form-group">
                 <label>Date of Birth (Optional)</label>
                 <div className="input-wrapper">
-                  <FiCalendar className="input-icon" />
                   <input
                     type="date"
                     name="dob"
                     value={formData.dob}
                     onChange={handleChange}
                   />
+                  <FiCalendar className="input-icon" />
                 </div>
               </div>
             </>
@@ -136,7 +136,6 @@ export default function Login({ onClose }) {
           <div className="form-group">
             <label>Email</label>
             <div className="input-wrapper">
-              <FiMail className="input-icon" />
               <input
                 type="email"
                 name="email"
@@ -145,11 +144,13 @@ export default function Login({ onClose }) {
                 onChange={handleChange}
                 required
               />
+              <FiMail className="input-icon" />
             </div>
           </div>
 
           <div className="form-group">
             <label>Password</label>
+            
             <div className="input-wrapper">
               <FiLock className="input-icon" />
               <input

@@ -9,6 +9,7 @@ const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
 const platformRoutes = require("./routes/platformRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const studyRoutes = require("./routes/studyRoutes");
 
 // Middleware to parse JSON
 app.use(express.json());
@@ -27,6 +28,7 @@ app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/platforms", platformRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/study", studyRoutes);
 
 // Default route
 app.get("/", (req, res) => {

@@ -115,8 +115,8 @@ export default function ChangePassword({ onClose }) {
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
             <label>Current Password</label>
-            <div className="input-wrapper" style={{ position: 'relative', display: 'block' }}>
-              <FiLock className="input-icon" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', zIndex: 1 }} />
+            <div className="input-wrapper">
+              <FiLock className="input-icon" />
               <input
                 type={showPasswords.current ? "text" : "password"}
                 name="currentPassword"
@@ -124,12 +124,10 @@ export default function ChangePassword({ onClose }) {
                 value={formData.currentPassword}
                 onChange={handleChange}
                 required
-                style={{ width: '100%', paddingLeft: '48px', paddingRight: '50px' }}
               />
               <button
                 type="button"
                 className="password-toggle"
-                style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', zIndex: 2 }}
                 onClick={() => togglePasswordVisibility('current')}
               >
                 {showPasswords.current ? <FiEyeOff /> : <FiEye />}
@@ -139,8 +137,8 @@ export default function ChangePassword({ onClose }) {
 
           <div className="form-group">
             <label>New Password</label>
-            <div className="input-wrapper" style={{ position: 'relative', display: 'block' }}>
-              <FiLock className="input-icon" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', zIndex: 1 }} />
+            <div className="input-wrapper">
+              <FiLock className="input-icon" />
               <input
                 type={showPasswords.new ? "text" : "password"}
                 name="newPassword"
@@ -148,12 +146,10 @@ export default function ChangePassword({ onClose }) {
                 value={formData.newPassword}
                 onChange={handleChange}
                 required
-                style={{ width: '100%', paddingLeft: '48px', paddingRight: '50px' }}
               />
               <button
                 type="button"
                 className="password-toggle"
-                style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', zIndex: 2 }}
                 onClick={() => togglePasswordVisibility('new')}
               >
                 {showPasswords.new ? <FiEyeOff /> : <FiEye />}
@@ -163,8 +159,8 @@ export default function ChangePassword({ onClose }) {
 
           <div className="form-group">
             <label>Confirm New Password</label>
-            <div className="input-wrapper" style={{ position: 'relative', display: 'block' }}>
-              <FiLock className="input-icon" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', zIndex: 1 }} />
+            <div className="input-wrapper">
+              <FiLock className="input-icon" />
               <input
                 type={showPasswords.confirm ? "text" : "password"}
                 name="confirmPassword"
@@ -172,12 +168,10 @@ export default function ChangePassword({ onClose }) {
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
-                style={{ width: '100%', paddingLeft: '48px', paddingRight: '50px' }}
               />
               <button
                 type="button"
                 className="password-toggle"
-                style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', zIndex: 2 }}
                 onClick={() => togglePasswordVisibility('confirm')}
               >
                 {showPasswords.confirm ? <FiEyeOff /> : <FiEye />}
