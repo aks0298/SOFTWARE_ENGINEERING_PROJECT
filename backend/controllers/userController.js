@@ -1,6 +1,8 @@
 const User = require("../models/User");
 const { scrapeCodeChefProfile } = require("../scrapeCodeChef");
 const { scrapeCodeforcesProfile } = require("../scrapeCodeforces");
+const path = require("path");
+const fs = require("fs");
 
 // Get user profile by ID
 const getUserProfile = async (req, res) => {
@@ -315,6 +317,115 @@ const getCodeChefProfile = async (req, res) => {
   }
 };
 
+// Upload profile picture
+const uploadProfilePicture = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    if (!req.file) {
+      return res.status(400).json({ 
+        success: false,
+        message: "No file uploaded" 
+      });
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      // Delete uploaded file if user not found
+      fs.unlinkSync(req.file.path);
+      return res.status(404).json({ 
+        success: false,
+        message: "User not found" 
+      });
+    }
+
+    // Delete old profile picture if exists
+    if (user.profileImage) {
+      const oldImagePath = path.join(__dirname, "..", user.profileImage);
+      if (fs.existsSync(oldImagePath)) {
+        try {
+          fs.unlinkSync(oldImagePath);
+        } catch (error) {
+          console.error("Error deleting old profile picture:", error);
+        }
+      }
+    }
+
+    // Save new profile picture path (relative to backend directory)
+    const relativePath = path.join("uploads", "profile-pictures", req.file.filename);
+    user.profileImage = relativePath;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Profile picture uploaded successfully",
+      profileImage: relativePath,
+      imageUrl: `http://localhost:3000/${relativePath.replace(/\\/g, '/')}`
+    });
+  } catch (error) {
+    console.error("Upload profile picture error:", error);
+    // Delete uploaded file on error
+    if (req.file && fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
+    res.status(500).json({ 
+      success: false,
+      message: "Server error", 
+      error: error.message 
+    });
+  }
+};
+
+// Delete profile picture
+const deleteProfilePicture = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ 
+        success: false,
+        message: "User not found" 
+      });
+    }
+
+    if (!user.profileImage) {
+      return res.status(400).json({ 
+        success: false,
+        message: "No profile picture to delete" 
+      });
+    }
+
+    // Delete profile picture file
+    const imagePath = path.join(__dirname, "..", user.profileImage);
+    if (fs.existsSync(imagePath)) {
+      try {
+        fs.unlinkSync(imagePath);
+      } catch (error) {
+        console.error("Error deleting profile picture file:", error);
+      }
+    }
+
+    // Remove profile picture from database
+    user.profileImage = "";
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Profile picture deleted successfully"
+    });
+  } catch (error) {
+    console.error("Delete profile picture error:", error);
+    res.status(500).json({ 
+      success: false,
+      message: "Server error", 
+      error: error.message 
+    });
+  }
+};
+
 module.exports = {
   getUserProfile,
   updateUserProfile,
@@ -322,4 +433,6 @@ module.exports = {
   updatePlatformStats,
   getCodeChefProfile,
   getCodeforcesProfile,
+  uploadProfilePicture,
+  deleteProfilePicture,
 };

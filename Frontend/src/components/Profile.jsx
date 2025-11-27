@@ -36,6 +36,10 @@ export default function Profile() {
   const [codeforcesStats, setCodeforcesStats] = useState(null);
   const [fetchingCodeforces, setFetchingCodeforces] = useState(false);
 
+  // Profile picture upload states
+  const [uploadingPicture, setUploadingPicture] = useState(false);
+  const [showImageOptions, setShowImageOptions] = useState(false);
+
   // Individual platform edit states
   const [editingLeetcode, setEditingLeetcode] = useState(false);
   const [editingCodeforces, setEditingCodeforces] = useState(false);
@@ -391,6 +395,82 @@ export default function Profile() {
     }
   };
 
+  const handleUploadProfilePicture = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      alert("Please upload a valid image file (JPEG, JPG, PNG, GIF, or WEBP)");
+      return;
+    }
+
+    // Validate file size (5MB max)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      alert("File size must be less than 5MB");
+      return;
+    }
+
+    setUploadingPicture(true);
+    const formData = new FormData();
+    formData.append("profilePicture", file);
+
+    try {
+      const response = await fetch(
+        `http://localhost:3000/api/user/${user.id}/profile-picture`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        await fetchUserProfile();
+        setShowImageOptions(false);
+        alert("Profile picture updated successfully!");
+      } else {
+        alert(data.message || "Failed to upload profile picture");
+      }
+    } catch (error) {
+      console.error("Error uploading profile picture:", error);
+      alert("Error uploading profile picture. Please try again.");
+    } finally {
+      setUploadingPicture(false);
+    }
+  };
+
+  const handleDeleteProfilePicture = async () => {
+    if (!confirm("Are you sure you want to delete your profile picture?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:3000/api/user/${user.id}/profile-picture`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        await fetchUserProfile();
+        setShowImageOptions(false);
+        alert("Profile picture deleted successfully!");
+      } else {
+        alert(data.message || "Failed to delete profile picture");
+      }
+    } catch (error) {
+      console.error("Error deleting profile picture:", error);
+      alert("Error deleting profile picture. Please try again.");
+    }
+  };
+
   // Show login message if not authenticated
   if (!isAuthenticated) {
     return (
@@ -447,11 +527,118 @@ export default function Profile() {
   return (
     <div className="profile-root">
       <aside className="left-column">
-        <div className="avatar">
+        <div className="avatar" style={{ position: "relative" }}>
           <img
-            src={profileData.profileImage || "https://via.placeholder.com/150"}
+            src={
+              profileData.profileImage
+                ? `http://localhost:3000/${profileData.profileImage.replace(/\\/g, '/')}`
+                : "https://via.placeholder.com/150"
+            }
             alt={profileData.name || "User"}
+            style={{ cursor: "pointer" }}
+            onClick={() => setShowImageOptions(!showImageOptions)}
           />
+          {showImageOptions && (
+            <div
+              style={{
+                position: "absolute",
+                top: "100%",
+                left: "50%",
+                transform: "translateX(-50%)",
+                marginTop: "8px",
+                background: "#2b2b2b",
+                border: "1px solid #e0e0e0",
+                borderRadius: "12px",
+                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
+                zIndex: 1000,
+                minWidth: "220px",
+                overflow: "hidden",
+              }}
+            >
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  padding: "14px 18px",
+                  cursor: uploadingPicture ? "not-allowed" : "pointer",
+                  borderBottom: "1px solid #e0e0e0",
+                  color: uploadingPicture ? "#999" : "#1a1a1a",
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  transition: "background 0.2s",
+                  backgroundColor: "transparent",
+                }}
+                onMouseEnter={(e) => {
+                  if (!uploadingPicture) e.currentTarget.style.background = "#f5f5f5";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "transparent";
+                }}
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleUploadProfilePicture}
+                  disabled={uploadingPicture}
+                  style={{ display: "none" }}
+                />
+                <span style={{ fontSize: "18px" }}>📤</span>
+                <span style={{ color: "white"}}>{uploadingPicture ? "Uploading..." : "Upload New Picture"}</span>
+              </label>
+              {profileData.profileImage && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "14px 18px",
+                    cursor: "pointer",
+                    color: "#d32f2f",
+                    fontSize: "14px",
+                    fontWeight: "500",
+                    transition: "background 0.2s",
+                    backgroundColor: "transparent",
+                  }}
+                  onClick={handleDeleteProfilePicture}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "rgba(211, 47, 47, 0.08)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "transparent";
+                  }}
+                >
+                  <span style={{ fontSize: "18px" }}>🗑️</span>
+                  <span>Delete Picture</span>
+                </div>
+              )}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  padding: "14px 18px",
+                  cursor: "pointer",
+                  borderTop: "1px solid #e0e0e0",
+                  color: "#666",
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  transition: "background 0.2s",
+                  backgroundColor: "transparent",
+                }}
+                onClick={() => setShowImageOptions(false)}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#f5f5f5";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "transparent";
+                }}
+              >
+                <span style={{ fontSize: "18px" }}>✖️</span>
+                <span style={{ color: "white"}}>Cancel</span>
+              </div>
+            </div>
+          )}
         </div>
         <h2 className="name">{profileData.name || "No Name"}</h2>
         <div className="username">@{profileData.email?.split("@")[0]}</div>
