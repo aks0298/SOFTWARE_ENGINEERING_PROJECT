@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 const app = express();
-const port = 3000;
+const port = 8000;
 const connectDB = require("./config/db");
 require("dotenv").config({ path: "./.env" });
 const userRoutes = require("./routes/userRoutes");
