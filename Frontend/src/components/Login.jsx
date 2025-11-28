@@ -114,7 +114,7 @@ export default function Login({ onClose }) {
                     onChange={handleChange}
                     required={isSignUp}
                   />
-                  <FiUser className="input-icon" />
+                  < className="input-icon" />
                 </div>
               </div>
 
@@ -127,7 +127,6 @@ export default function Login({ onClose }) {
                     value={formData.dob}
                     onChange={handleChange}
                   />
-                  <FiCalendar className="input-icon" />
                 </div>
               </div>
             </>
@@ -144,7 +143,6 @@ export default function Login({ onClose }) {
                 onChange={handleChange}
                 required
               />
-              <FiMail className="input-icon" />
             </div>
           </div>
 
@@ -152,7 +150,6 @@ export default function Login({ onClose }) {
             <label>Password</label>
             
             <div className="input-wrapper">
-              <FiLock className="input-icon" />
               <input
                 type="password"
                 name="password"

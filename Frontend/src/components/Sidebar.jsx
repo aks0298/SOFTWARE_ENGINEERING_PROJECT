@@ -19,8 +19,6 @@ export default function Sidebar() {
     { path: '/profile', icon: <FiUser />, label: 'Profile' },
     { path: '/question-tracker', icon: <BsClipboardCheck />, label: 'Question Tracker' },
     { path: '/study-analysis', icon: <AiOutlineCode />, label: 'Study Analysis' },
-    { path: '/event-tracker', icon: <AiOutlineCalendar />, label: 'Event Tracker' },
-    { path: '/leaderboard', icon: <BsTrophy />, label: 'Leaderboard' },
   ]
 
   const adminMenuItems = [

@@ -27,8 +27,6 @@ export default function App() {
               <Route path="/question-tracker" element={<QuestionTracker />} />
               <Route path="/study-analysis" element={<StudyAnalysis />} />
               <Route path="/admin" element={<AdminPanel />} />
-              <Route path="/event-tracker" element={<div className="app-center">Event Tracker - Coming Soon</div>} />
-              <Route path="/leaderboard" element={<div className="app-center">Leaderboard - Coming Soon</div>} />
             </Routes>
           </main>
         </div>
