@@ -23,6 +23,7 @@ function StatCard({ title, value }) {
 
 export default function Profile() {
   const { isAuthenticated, user } = useAuth();
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -94,7 +95,7 @@ export default function Profile() {
   const fetchUserProfile = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:3000/api/user/${user.id}`);
+      const response = await fetch(`${API_BASE_URL}/api/user/${user.id}`);
       const data = await response.json();
 
       if (data.success) {
@@ -128,13 +129,13 @@ export default function Profile() {
     try {
       // Fetch question count statistics from backend proxy
       const statsResponse = await fetch(
-        `http://localhost:3000/api/platforms/leetcode/stats/${username}`
+        `${API_BASE_URL}/api/platforms/leetcode/stats/${username}`
       );
       const statsData = await statsResponse.json();
 
       // Fetch calendar data from backend proxy
       const calendarResponse = await fetch(
-        `http://localhost:3000/api/platforms/leetcode/calendar/${username}`
+        `${API_BASE_URL}/api/platforms/leetcode/calendar/${username}`
       );
       const calendarData = await calendarResponse.json();
 
@@ -161,7 +162,7 @@ export default function Profile() {
 
         // Update platform stats in database
         await fetch(
-          `http://localhost:3000/api/user/${user.id}/platforms/stats`,
+          `${API_BASE_URL}/api/user/${user.id}/platforms/stats`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -212,7 +213,7 @@ export default function Profile() {
     try {
       // Fetch CodeChef profile from backend scraper
       const response = await fetch(
-        `http://localhost:3000/api/user/codechef/${username}?userId=${user.id}`
+        `${API_BASE_URL}/api/user/codechef/${username}?userId=${user.id}`
       );
       const data = await response.json();
 
@@ -247,7 +248,7 @@ export default function Profile() {
     try {
       // Fetch Codeforces profile from backend scraper
       const response = await fetch(
-        `http://localhost:3000/api/user/codeforces/${username}?userId=${user.id}`
+        `${API_BASE_URL}/api/user/codeforces/${username}?userId=${user.id}`
       );
       const data = await response.json();
 
@@ -281,7 +282,7 @@ export default function Profile() {
     try {
       console.log("Fetching Codeforces heatmap for:", username);
       const response = await fetch(
-        `http://localhost:3000/api/platforms/codeforces/heatmap/${username}`
+        `${API_BASE_URL}/api/platforms/codeforces/heatmap/${username}`
       );
       const data = await response.json();
 
@@ -304,7 +305,7 @@ export default function Profile() {
     try {
       console.log("Fetching CodeChef heatmap for:", username);
       const response = await fetch(
-        `http://localhost:3000/api/platforms/codechef/heatmap/${username}`
+        `${API_BASE_URL}/api/platforms/codechef/heatmap/${username}`
       );
       const data = await response.json();
 
@@ -342,7 +343,7 @@ export default function Profile() {
     try {
       // Update profile details
       const profileResponse = await fetch(
-        `http://localhost:3000/api/user/${user.id}/profile`,
+        `${API_BASE_URL}/api/user/${user.id}/profile`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -352,7 +353,7 @@ export default function Profile() {
 
       // Update platform usernames
       const platformResponse = await fetch(
-        `http://localhost:3000/api/user/${user.id}/platforms`,
+        `${API_BASE_URL}/api/user/${user.id}/platforms`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -375,7 +376,7 @@ export default function Profile() {
     try {
       // Update platform username
       const platformResponse = await fetch(
-        `http://localhost:3000/api/user/${user.id}/platforms`,
+        `${API_BASE_URL}/api/user/${user.id}/platforms`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -419,7 +420,7 @@ export default function Profile() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/user/${user.id}/profile-picture`,
+        `${API_BASE_URL}/api/user/${user.id}/profile-picture`,
         {
           method: "POST",
           body: formData,
@@ -450,7 +451,7 @@ export default function Profile() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/user/${user.id}/profile-picture`,
+        `${API_BASE_URL}/api/user/${user.id}/profile-picture`,
         {
           method: "DELETE",
         }
@@ -531,7 +532,7 @@ export default function Profile() {
           <img
             src={
               profileData.profileImage
-                ? `http://localhost:3000/${profileData.profileImage.replace(/\\/g, '/')}`
+                ? `${API_BASE_URL}/${profileData.profileImage.replace(/\\/g, '/')}`
                 : "https://via.placeholder.com/150"
             }
             alt={profileData.name || "User"}

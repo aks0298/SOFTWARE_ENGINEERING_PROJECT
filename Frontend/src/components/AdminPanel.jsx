@@ -14,7 +14,7 @@ const AdminPanel = () => {
   const [error, setError] = useState("");
   const [adminId, setAdminId] = useState("");
 
-  const API_URL = "http://localhost:3000/api/admin";
+  const API_URL = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/api/admin`;
 
   useEffect(() => {
     // Get admin ID from localStorage (set during login)
