@@ -1,8 +1,8 @@
-const OpenAI = require('openai');
+const Groq = require('groq-sdk');
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+// Initialize Groq client
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY
 });
 
 /**
@@ -88,9 +88,9 @@ ${dataSummary}
 
 Remember: Return ONLY valid JSON matching the specified structure. No additional text.`;
 
-    // Call OpenAI API
-    const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    // Call Groq API
+    const completion = await groq.chat.completions.create({
+      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt }
@@ -142,19 +142,19 @@ Remember: Return ONLY valid JSON matching the specified structure. No additional
   } catch (error) {
     console.error('Study Analysis Error:', error);
 
-    // Handle specific OpenAI errors
-    if (error.code === 'insufficient_quota') {
+    // Handle specific Groq errors
+    if (error.code === 'insufficient_quota' || error.status === 429) {
       return res.status(503).json({
         success: false,
-        error: 'OpenAI API quota exceeded',
-        details: 'Please check your OpenAI account billing'
+        error: 'Groq API quota exceeded',
+        details: 'Please check your Groq account rate limits'
       });
     }
 
-    if (error.code === 'invalid_api_key') {
+    if (error.code === 'invalid_api_key' || error.status === 401) {
       return res.status(500).json({
         success: false,
-        error: 'Invalid OpenAI API configuration',
+        error: 'Invalid Groq API configuration',
         details: 'API key is not valid'
       });
     }
@@ -249,14 +249,14 @@ ${idx + 1}. ${q.title}
  */
 const healthCheck = async (req, res) => {
   try {
-    const isConfigured = !!process.env.OPENAI_API_KEY;
+    const isConfigured = !!process.env.GROQ_API_KEY;
     
     return res.status(200).json({
       success: true,
       service: 'Study Analysis API',
       status: 'operational',
-      openai_configured: isConfigured,
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      groq_configured: isConfigured,
+      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
       timestamp: new Date().toISOString()
     });
   } catch (error) {
