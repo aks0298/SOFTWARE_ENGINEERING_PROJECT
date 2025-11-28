@@ -90,7 +90,7 @@ export default function Home() {
             <span className="hero-highlight"> your Coding Journey</span>
           </h1>
           <p className="hero-description">
-            Codolio helps you navigate and track your coding journey to success
+            CodeTrace helps you navigate and track your coding journey to success
           </p>
           <div className="hero-buttons">
             {isAuthenticated ? (
@@ -127,7 +127,7 @@ export default function Home() {
       {/* Platforms Section */}
       <section className="platforms-section">
         <h2 className="section-title">Your Favourite Coding Platforms</h2>
-        <p className="section-subtitle">Streamlined in Codolio to simplify your coding journey</p>
+        <p className="section-subtitle">Streamlined in CodeTrace to simplify your coding journey</p>
         <div className="platforms-grid">
           {platforms.map((platform, index) => (
             <div key={index} className="platform-card" style={{ borderLeft: `4px solid ${platform.color}` }}>
@@ -168,7 +168,7 @@ export default function Home() {
       <section className="cta-section">
         <div className="cta-content">
           <h2 className="cta-title">Ready to unlock your Coding Portfolio?</h2>
-          <p className="cta-subtitle">Unlock your codolio profile now</p>
+          <p className="cta-subtitle">Unlock your CodeTrace profile now</p>
           {isAuthenticated ? (
             <Link to="/profile" className="btn btn-cta">
               View Profile
@@ -195,7 +195,7 @@ export default function Home() {
           <a href="#twitter" className="social-icon"><RiTwitterXLine /></a>
           <a href="#instagram" className="social-icon"><RiInstagramLine /></a>
         </div>
-        <p className="footer-copyright">© 2025 Codolio, Inc. All rights reserved.</p>
+        <p className="footer-copyright">© 2025 CodeTrace, Inc. All rights reserved.</p>
       </footer>
     </div>
   )

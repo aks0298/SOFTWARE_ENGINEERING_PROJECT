@@ -129,7 +129,7 @@ export default function ExploreSheets() {
     {
       id: 5,
       title: 'Google Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: 120,
       completed: 0,
       description: 'Frequently asked questions in Google interviews',
@@ -143,7 +143,7 @@ export default function ExploreSheets() {
     {
       id: 6,
       title: 'Amazon SDE Sheet',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: 95,
       completed: 0,
       description: 'Amazon specific coding questions for SDE roles',
@@ -157,7 +157,7 @@ export default function ExploreSheets() {
     {
       id: 7,
       title: 'Microsoft Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: 110,
       completed: 0,
       description: 'Complete guide for Microsoft technical interviews',
@@ -171,7 +171,7 @@ export default function ExploreSheets() {
     {
       id: 8,
       title: 'Facebook (Meta) Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: 10,
       completed: 0,
       description: 'Questions asked in Meta technical interviews',
@@ -185,7 +185,7 @@ export default function ExploreSheets() {
     {
       id: 9,
       title: 'Apple Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: 10,
       completed: 0,
       description: 'Questions asked in Apple technical interviews',
@@ -199,7 +199,7 @@ export default function ExploreSheets() {
     {
       id: 10,
       title: 'Netflix Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: 10,
       completed: 0,
       description: 'Questions asked in Netflix technical interviews',

@@ -1082,7 +1082,7 @@ export default function QuestionTracker() {
     },
     5: {
       title: 'Google Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: [
         // Design
         { id: 1, title: 'LRU Cache', difficulty: 'Medium', topic: 'Design', url: 'https://leetcode.com/problems/lru-cache/' },
@@ -1151,35 +1151,35 @@ export default function QuestionTracker() {
     },
     6: {
       title: 'Amazon SDE Sheet',
-      author: 'Codolio',
+      author: 'CodeTrace',
       isPremium: true,
       externalLink: 'https://leetcode.com/company/amazon/',
       questions: []
     },
     7: {
       title: 'Microsoft Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       isPremium: true,
       externalLink: 'https://leetcode.com/company/microsoft/',
       questions: []
     },
     8: {
       title: 'Facebook (Meta) Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       isPremium: true,
       externalLink: 'https://leetcode.com/company/facebook/',
       questions: []
     },
     9: {
       title: 'Apple Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       isPremium: true,
       externalLink: 'https://leetcode.com/company/apple/',
       questions: []
     },
     10: {
       title: 'Netflix Interview Questions',
-      author: 'Codolio',
+      author: 'CodeTrace',
       questions: [
         { id: 1, title: 'Product of Array Except Self', difficulty: 'Medium', topic: 'Array', url: 'https://leetcode.com/problems/product-of-array-except-self/' },
         { id: 2, title: 'Course Schedule', difficulty: 'Medium', topic: 'Graph', url: 'https://leetcode.com/problems/course-schedule/' },

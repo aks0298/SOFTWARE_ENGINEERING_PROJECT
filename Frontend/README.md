@@ -1,4 +1,4 @@
-# Codolio Profile Frontend (React + Vite)
+# CodeTrace Profile Frontend (React + Vite)
 
 This is a React frontend that displays a user profile using the provided JSON. The app fetches `public/profile.json` and renders the profile UI.
 

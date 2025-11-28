@@ -10,7 +10,7 @@ async function createAdminUser() {
     console.log("✅ Connected to MongoDB");
 
     // Check if admin already exists
-    const adminEmail = "admin@codolio.com";
+    const adminEmail = "admin@CodeTrace.com";
     const existingAdmin = await User.findOne({ email: adminEmail });
 
     if (existingAdmin) {

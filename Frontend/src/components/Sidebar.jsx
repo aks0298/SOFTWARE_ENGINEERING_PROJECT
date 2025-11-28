@@ -44,7 +44,7 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        <h1 className="sidebar-logo">Codolio</h1>
+        <h1 className="sidebar-logo">CodeTrace</h1>
         <p className="sidebar-tagline">Track, analyze & share</p>
         {isAuthenticated && user && (
           <div className="sidebar-user">
